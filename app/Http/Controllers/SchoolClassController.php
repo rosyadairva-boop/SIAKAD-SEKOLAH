@@ -33,7 +33,15 @@ class SchoolClassController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'class_name' => 'required|string|max:50|unique:classes,class_name',
+            'class_name' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('classes', 'class_name')->where(function ($query) use ($request) {
+                    return $query->where('grade', $request->grade)
+                        ->where('academic_year', $request->academic_year);
+                }),
+            ],
             'grade' => 'required|string|max:20',
             'academic_year' => 'required|string|max:20',
         ]);
@@ -70,6 +78,10 @@ class SchoolClassController extends Controller
                 'string',
                 'max:50',
                 Rule::unique('classes', 'class_name')
+                    ->where(function ($query) use ($request) {
+                        return $query->where('grade', $request->grade)
+                            ->where('academic_year', $request->academic_year);
+                    })
                     ->ignore($schoolClass->id),
             ],
             'grade' => 'required|string|max:20',
