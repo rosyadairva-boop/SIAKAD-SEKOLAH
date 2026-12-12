@@ -11,7 +11,7 @@ use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\GradeController;
-
+use App\Http\Controllers\Admin\KenaikanKelasController;
 use App\Http\Controllers\Guru\GuruJadwalController;
 use App\Http\Controllers\Guru\GuruKelasController;
 use App\Http\Controllers\Guru\GuruAbsensiController;
@@ -96,8 +96,16 @@ Route::middleware('auth')->group(function () {
 
             // Manajemen Siswa
             Route::resource('students', StudentController::class);
+            
             // Manajemen Kelas
             Route::resource('classes', SchoolClassController::class);
+
+            // Kenaikan Kelas Massal
+            Route::get('/kenaikan-kelas', [KenaikanKelasController::class, 'index'])
+                ->name('kenaikan-kelas.index');
+
+            Route::post('/kenaikan-kelas', [KenaikanKelasController::class, 'store'])
+                ->name('kenaikan-kelas.store');
 
             // Manajemen Mata Pelajaran
             Route::resource('subjects', SubjectController::class);

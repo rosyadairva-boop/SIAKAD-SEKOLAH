@@ -2,32 +2,66 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\GradeRecapExport;
 use App\Models\Subject;
 use App\Models\GradeComponent;
 use App\Models\GradeDetail;
 use App\Models\GradeFinalization;
 use App\Models\Schedule;
 use App\Models\Student;
+use App\Models\StudentSemesterGrade;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use App\Exports\GradeRecapExport;
-use App\Models\StudentSemesterGrade;
 use Maatwebsite\Excel\Facades\Excel;
 
 class GradeController extends Controller
 {
     /**
-     * Menampilkan daftar mata pelajaran yang diajar oleh guru.
+     * Mengambil data guru yang sedang login.
      */
-    public function index()
+    private function getTeacher()
     {
         $teacher = Auth::user()?->teacher;
 
         if (!$teacher) {
             abort(403, 'Data guru tidak ditemukan.');
         }
+
+        return $teacher;
+    }
+
+    /**
+     * Memeriksa apakah kelompok nilai sudah difinalisasi.
+     */
+    private function isFinalized($classId, $subjectId, $semester, $academicYear)
+    {
+        return GradeFinalization::where('class_id', $classId)
+            ->where('subject_id', $subjectId)
+            ->where('semester', $semester)
+            ->where('academic_year', $academicYear)
+            ->where('status', 'finalized')
+            ->exists();
+    }
+
+    /**
+     * Mengambil siswa yang masih aktif pada kelas tertentu.
+     */
+    private function getActiveStudents($classId)
+    {
+        return Student::where('class_id', $classId)
+            ->where('status', 'aktif')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * Menampilkan daftar mata pelajaran yang diajar guru.
+     */
+    public function index()
+    {
+        $teacher = $this->getTeacher();
 
         $subjects = Schedule::with('subject')
             ->where('teacher_id', $teacher->id)
@@ -45,11 +79,7 @@ class GradeController extends Controller
      */
     public function create(Request $request)
     {
-        $teacher = Auth::user()?->teacher;
-
-        if (!$teacher) {
-            abort(403, 'Data guru tidak ditemukan.');
-        }
+        $teacher = $this->getTeacher();
 
         $assignments = Schedule::with([
             'schoolClass',
@@ -62,7 +92,6 @@ class GradeController extends Controller
             })
             ->values();
 
-        // Mengambil informasi kelompok penilaian dari URL.
         $selectedClass = $request->query('class_id');
         $selectedSubject = $request->query('subject_id');
         $selectedSemester = $request->query('semester');
@@ -80,15 +109,11 @@ class GradeController extends Controller
     }
 
     /**
-     * Membuat kelompok penilaian dan menyediakan komponen UTS serta UAS otomatis.
+     * Membuat kelompok penilaian dan menyediakan UTS serta UAS otomatis.
      */
     public function initializeGroup(Request $request)
     {
-        $teacher = Auth::user()?->teacher;
-
-        if (!$teacher) {
-            abort(403, 'Data guru tidak ditemukan.');
-        }
+        $teacher = $this->getTeacher();
 
         $validated = $request->validate([
             'class_id' => ['required', 'integer', 'exists:classes,id'],
@@ -104,7 +129,6 @@ class GradeController extends Controller
             'academic_year.regex' => 'Format tahun ajaran harus seperti 2026/2027.',
         ]);
 
-        // Pastikan guru memang mengajar kelas dan mata pelajaran tersebut.
         $hasAssignment = Schedule::where('teacher_id', $teacher->id)
             ->where('class_id', $validated['class_id'])
             ->where('subject_id', $validated['subject_id'])
@@ -114,22 +138,17 @@ class GradeController extends Controller
             abort(403, 'Anda tidak memiliki akses ke kelas dan mata pelajaran tersebut.');
         }
 
-        // Pastikan kelompok belum difinalisasi.
-        $finalized = GradeFinalization::where('class_id', $validated['class_id'])
-            ->where('teacher_id', $teacher->id)
-            ->where('subject_id', $validated['subject_id'])
-            ->where('semester', $validated['semester'])
-            ->where('academic_year', $validated['academic_year'])
-            ->where('status', 'finalized')
-            ->exists();
-
-        if ($finalized) {
+        if ($this->isFinalized(
+            $validated['class_id'],
+            $validated['subject_id'],
+            $validated['semester'],
+            $validated['academic_year']
+        )) {
             return back()->withErrors([
                 'group' => 'Kelompok penilaian ini sudah difinalisasi.',
             ]);
         }
 
-        // Buat UTS dan UAS jika belum tersedia.
         $uts = DB::transaction(function () use ($validated, $teacher) {
 
             $commonAttributes = [
@@ -171,11 +190,7 @@ class GradeController extends Controller
      */
     public function subjectClasses($subjectId)
     {
-        $teacher = Auth::user()?->teacher;
-
-        if (!$teacher) {
-            abort(403, 'Data guru tidak ditemukan.');
-        }
+        $teacher = $this->getTeacher();
 
         $hasAssignment = Schedule::where('teacher_id', $teacher->id)
             ->where('subject_id', $subjectId)
@@ -199,6 +214,7 @@ class GradeController extends Controller
             ->values();
 
         $classGroups = $classes->map(function ($class) use ($teacher, $subjectId) {
+
             $groups = GradeComponent::with('details')
                 ->where('teacher_id', $teacher->id)
                 ->where('class_id', $class->id)
@@ -208,33 +224,48 @@ class GradeController extends Controller
                     return $component->semester . '|' . $component->academic_year;
                 })
                 ->map(function ($components) use ($class) {
-                    $students = Student::where('class_id', $class->id)->get();
+
+                    $first = $components->first();
+
+                    $finalized = $this->isFinalized(
+                        $class->id,
+                        $first->subject_id,
+                        $first->semester,
+                        $first->academic_year
+                    );
+
+                    $students = $this->getActiveStudents($class->id);
 
                     $isComplete = $components->isNotEmpty();
 
-                    foreach ($students as $student) {
-                        foreach ($components as $component) {
-                            $detail = $component->details
-                                ->firstWhere('student_id', $student->id);
+                    if (!$finalized) {
+                        foreach ($students as $student) {
+                            foreach ($components as $component) {
 
-                            if (
-                                !$detail ||
-                                $detail->status === 'pending' ||
-                                ($detail->status === 'completed' && $detail->score === null)
-                            ) {
-                                $isComplete = false;
-                                break 2;
+                                $detail = $component->details
+                                    ->firstWhere('student_id', $student->id);
+
+                                if (
+                                    !$detail ||
+                                    $detail->status === 'pending' ||
+                                    (
+                                        $detail->status === 'completed' &&
+                                        $detail->score === null
+                                    )
+                                ) {
+                                    $isComplete = false;
+                                    break 2;
+                                }
                             }
                         }
                     }
-
-                    $first = $components->first();
 
                     return (object) [
                         'semester' => $first->semester,
                         'academic_year' => $first->academic_year,
                         'components' => $components,
                         'is_complete' => $isComplete,
+                        'is_finalized' => $finalized,
                     ];
                 })
                 ->values();
@@ -253,17 +284,15 @@ class GradeController extends Controller
     }
 
     /**
-     * Menampilkan rekap nilai sementara seluruh siswa.
+     * Menampilkan rekap nilai siswa.
+     *
+     * Jika sudah final, nilai akhir diambil langsung dari arsip finalisasi.
+     * Jika belum final, nilai dihitung dari detail komponen penilaian.
      */
     public function recap($componentId)
     {
-        $teacher = Auth::user()?->teacher;
+        $teacher = $this->getTeacher();
 
-        if (!$teacher) {
-            abort(403, 'Data guru tidak ditemukan.');
-        }
-
-        // Ambil komponen sebagai referensi kelompok penilaian.
         $referenceComponent = GradeComponent::with([
             'schoolClass',
             'subject',
@@ -271,7 +300,6 @@ class GradeController extends Controller
             ->where('teacher_id', $teacher->id)
             ->findOrFail($componentId);
 
-        // Ambil seluruh komponen dalam kelompok yang sama.
         $components = GradeComponent::with('details')
             ->where('teacher_id', $teacher->id)
             ->where('class_id', $referenceComponent->class_id)
@@ -281,23 +309,39 @@ class GradeController extends Controller
             ->orderBy('id')
             ->get();
 
-        // Ambil seluruh siswa dalam kelas.
-        $students = Student::where('class_id', $referenceComponent->class_id)
-            ->orderBy('name')
-            ->get();
-
-        // Periksa apakah kelompok nilai sudah difinalisasi.
-        $finalized = GradeFinalization::where('class_id', $referenceComponent->class_id)
-            ->where('teacher_id', $teacher->id)
+        $finalization = GradeFinalization::with('studentGrades.student')
+            ->where('class_id', $referenceComponent->class_id)
             ->where('subject_id', $referenceComponent->subject_id)
             ->where('semester', $referenceComponent->semester)
             ->where('academic_year', $referenceComponent->academic_year)
             ->where('status', 'finalized')
-            ->exists();
+            ->first();
 
-        // Susun rekap nilai masing-masing siswa.
-        $recapRows = $students->map(function ($student) use ($components) {
+        $finalized = (bool) $finalization;
 
+        if ($finalized) {
+            $students = $finalization->studentGrades
+                ->pluck('student')
+                ->filter()
+                ->sortBy('name')
+                ->values();
+
+            // Mengambil nilai akhir resmi dari arsip.
+            $finalScores = $finalization->studentGrades
+                ->keyBy('student_id');
+        } else {
+            $students = $this->getActiveStudents(
+                $referenceComponent->class_id
+            );
+
+            $finalScores = collect();
+        }
+
+        $recapRows = $students->map(function ($student) use (
+            $components,
+            $finalized,
+            $finalScores
+        ) {
             $weightedTotal = 0;
             $effectiveWeight = 0;
             $isComplete = true;
@@ -305,11 +349,9 @@ class GradeController extends Controller
             $componentScores = [];
 
             foreach ($components as $component) {
-
                 $detail = $component->details
                     ->firstWhere('student_id', $student->id);
 
-                // Detail penilaian belum tersedia.
                 if (!$detail) {
                     $isComplete = false;
 
@@ -321,10 +363,12 @@ class GradeController extends Controller
                     continue;
                 }
 
-                // Siswa belum mendapatkan nilai.
                 if (
                     $detail->status === 'pending' ||
-                    ($detail->status === 'completed' && $detail->score === null)
+                    (
+                        $detail->status === 'completed' &&
+                        $detail->score === null
+                    )
                 ) {
                     $isComplete = false;
 
@@ -336,57 +380,62 @@ class GradeController extends Controller
                     continue;
                 }
 
-                // Siswa tidak mengerjakan.
-                // Nilai otomatis 0, tetapi bobot tetap dihitung.
-                if ($detail->status === 'not_submitted') {
+                $weight = (float) $component->weight;
 
-                    $weight = (float) $component->weight;
+                if ($detail->status === 'not_submitted') {
+                    $score = 0;
 
                     $componentScores[$component->id] = [
                         'score' => 0,
                         'status' => 'Tidak Mengerjakan',
                     ];
-
-                    $weightedTotal += 0 * $weight;
-                    $effectiveWeight += $weight;
-
-                    continue;
-                }
-
-                // Siswa sudah dinilai.
-                if ($detail->status === 'completed') {
-
+                } elseif ($detail->status === 'completed') {
                     $score = (float) $detail->score;
-                    $weight = (float) $component->weight;
 
                     $componentScores[$component->id] = [
                         'score' => $score,
                         'status' => 'Selesai',
                     ];
+                } else {
+                    $isComplete = false;
 
-                    $weightedTotal += $score * $weight;
-                    $effectiveWeight += $weight;
+                    $componentScores[$component->id] = [
+                        'score' => null,
+                        'status' => 'Belum Dinilai',
+                    ];
 
                     continue;
                 }
 
-                // Status lain dianggap belum lengkap.
-                $isComplete = false;
-
-                $componentScores[$component->id] = [
-                    'score' => null,
-                    'status' => 'Belum Dinilai',
-                ];
+                $weightedTotal += $score * $weight;
+                $effectiveWeight += $weight;
             }
 
-            // Hitung nilai sementara.
             $temporaryScore = null;
+            $rowStatus = 'Belum Lengkap';
 
-            if ($isComplete && $effectiveWeight > 0) {
+            if ($finalized) {
+                // Nilai final tidak dihitung ulang dari GradeDetail.
+                $archivedGrade = $finalScores->get($student->id);
+
+                $temporaryScore = $archivedGrade
+                    ? (float) $archivedGrade->final_score
+                    : null;
+
+                $isComplete = $archivedGrade !== null;
+
+                $rowStatus = $isComplete
+                    ? 'Sudah Difinalisasi'
+                    : 'Arsip Nilai Tidak Ditemukan';
+            } elseif ($isComplete && $effectiveWeight > 0) {
                 $temporaryScore = round(
                     $weightedTotal / $effectiveWeight,
                     2
                 );
+
+                $rowStatus = 'Lengkap';
+            } elseif ($isComplete && $effectiveWeight <= 0) {
+                $rowStatus = 'Tidak Dapat Dihitung';
             }
 
             return (object) [
@@ -394,11 +443,7 @@ class GradeController extends Controller
                 'component_scores' => $componentScores,
                 'is_complete' => $isComplete,
                 'temporary_score' => $temporaryScore,
-                'status' => !$isComplete
-                    ? 'Belum Lengkap'
-                    : ($effectiveWeight <= 0
-                        ? 'Tidak Dapat Dihitung'
-                        : 'Lengkap'),
+                'status' => $rowStatus,
             ];
         });
 
@@ -416,11 +461,7 @@ class GradeController extends Controller
      */
     public function store(Request $request)
     {
-        $teacher = Auth::user()?->teacher;
-
-        if (!$teacher) {
-            abort(403, 'Data guru tidak ditemukan.');
-        }
+        $teacher = $this->getTeacher();
 
         $validated = $request->validate([
             'class_id' => 'required|integer|exists:classes,id',
@@ -448,21 +489,19 @@ class GradeController extends Controller
             abort(403, 'Anda tidak memiliki akses untuk mengelola nilai kelas dan mata pelajaran tersebut.');
         }
 
-        $finalized = GradeFinalization::where('class_id', $validated['class_id'])
-            ->where('teacher_id', $teacher->id)
-            ->where('subject_id', $validated['subject_id'])
-            ->where('semester', $validated['semester'])
-            ->where('academic_year', $validated['academic_year'])
-            ->where('status', 'finalized')
-            ->exists();
-
-        if ($finalized) {
+        if ($this->isFinalized(
+            $validated['class_id'],
+            $validated['subject_id'],
+            $validated['semester'],
+            $validated['academic_year']
+        )) {
             throw ValidationException::withMessages([
                 'class_id' => 'Nilai kelompok ini sudah difinalisasi dan dikunci.',
             ]);
         }
 
         if (in_array($validated['type'], ['uts', 'uas'], true)) {
+
             $alreadyExists = GradeComponent::where('class_id', $validated['class_id'])
                 ->where('teacher_id', $teacher->id)
                 ->where('subject_id', $validated['subject_id'])
@@ -499,11 +538,7 @@ class GradeController extends Controller
      */
     public function show($componentId)
     {
-        $teacher = Auth::user()?->teacher;
-
-        if (!$teacher) {
-            abort(403, 'Data guru tidak ditemukan.');
-        }
+        $teacher = $this->getTeacher();
 
         $component = GradeComponent::with([
             'schoolClass',
@@ -513,19 +548,27 @@ class GradeController extends Controller
             ->where('teacher_id', $teacher->id)
             ->findOrFail($componentId);
 
-        $students = Student::where('class_id', $component->class_id)
-            ->orderBy('name')
-            ->get();
-
-        $detailsByStudent = $component->details->keyBy('student_id');
-
-        $finalized = GradeFinalization::where('class_id', $component->class_id)
-            ->where('teacher_id', $teacher->id)
+        $finalization = GradeFinalization::with('studentGrades.student')
+            ->where('class_id', $component->class_id)
             ->where('subject_id', $component->subject_id)
             ->where('semester', $component->semester)
             ->where('academic_year', $component->academic_year)
             ->where('status', 'finalized')
-            ->exists();
+            ->first();
+
+        if ($finalization) {
+            $students = $finalization->studentGrades
+                ->pluck('student')
+                ->filter()
+                ->sortBy('name')
+                ->values();
+        } else {
+            $students = $this->getActiveStudents($component->class_id);
+        }
+
+        $detailsByStudent = $component->details->keyBy('student_id');
+
+        $finalized = (bool) $finalization;
 
         return view('guru.grades.show', compact(
             'component',
@@ -540,41 +583,30 @@ class GradeController extends Controller
      */
     public function destroy($componentId)
     {
-        $teacher = Auth::user()?->teacher;
-
-        if (!$teacher) {
-            abort(403, 'Data guru tidak ditemukan.');
-        }
+        $teacher = $this->getTeacher();
 
         $component = GradeComponent::where('teacher_id', $teacher->id)
             ->findOrFail($componentId);
 
-        // UTS dan UAS tidak boleh dihapus oleh guru.
         if ($component->type !== 'tugas') {
             return back()->withErrors([
                 'delete' => 'Komponen UTS dan UAS tidak dapat dihapus.',
             ]);
         }
 
-        // Periksa apakah nilai sudah difinalisasi.
-        $finalized = GradeFinalization::where('class_id', $component->class_id)
-            ->where('teacher_id', $teacher->id)
-            ->where('subject_id', $component->subject_id)
-            ->where('semester', $component->semester)
-            ->where('academic_year', $component->academic_year)
-            ->where('status', 'finalized')
-            ->exists();
-
-        if ($finalized) {
+        if ($this->isFinalized(
+            $component->class_id,
+            $component->subject_id,
+            $component->semester,
+            $component->academic_year
+        )) {
             return back()->withErrors([
                 'delete' => 'Komponen tidak dapat dihapus karena nilai sudah difinalisasi.',
             ]);
         }
 
-        // Simpan informasi kelompok penilaian sebelum komponen dihapus.
         $subjectId = $component->subject_id;
 
-        // Cari komponen lain dalam kelompok penilaian yang sama.
         $nextComponent = GradeComponent::where('teacher_id', $teacher->id)
             ->where('class_id', $component->class_id)
             ->where('subject_id', $component->subject_id)
@@ -584,20 +616,17 @@ class GradeController extends Controller
             ->orderBy('id')
             ->first();
 
-        // Hapus detail nilai dan komponen dalam satu transaksi.
         DB::transaction(function () use ($component) {
             $component->details()->delete();
             $component->delete();
         });
 
-        // Kembali ke rekap jika masih ada komponen lain.
         if ($nextComponent) {
             return redirect()
                 ->route('guru.grades.recap', $nextComponent->id)
                 ->with('success', 'Komponen tugas berhasil dihapus.');
         }
 
-        // Jika tidak ada komponen lain, kembali ke daftar kelas.
         return redirect()
             ->route('guru.grades.classes', $subjectId)
             ->with('success', 'Komponen tugas berhasil dihapus.');
@@ -605,31 +634,21 @@ class GradeController extends Controller
 
     /**
      * Menyimpan nilai dan status pengerjaan siswa.
-     *
-     * Status yang diterima dari halaman:
-     * completed = Selesai
-     * not_submitted = Belum Mengerjakan
-     *
-     * Status pending disimpan otomatis jika siswa sudah mengerjakan
-     * tetapi nilainya belum diberikan.
      */
     public function updateDetails(Request $request, $componentId)
     {
-        $teacher = Auth::user()?->teacher;
+        $teacher = $this->getTeacher();
 
         $component = GradeComponent::where('id', $componentId)
             ->where('teacher_id', $teacher->id)
             ->firstOrFail();
 
-        // Pastikan penilaian belum difinalisasi.
-        $finalized = GradeFinalization::where('class_id', $component->class_id)
-            ->where('subject_id', $component->subject_id)
-            ->where('semester', $component->semester)
-            ->where('academic_year', $component->academic_year)
-            ->where('status', 'finalized')
-            ->exists();
-
-        if ($finalized) {
+        if ($this->isFinalized(
+            $component->class_id,
+            $component->subject_id,
+            $component->semester,
+            $component->academic_year
+        )) {
             return back()->withErrors([
                 'grades' => 'Penilaian sudah difinalisasi dan tidak dapat diubah.',
             ]);
@@ -642,37 +661,29 @@ class GradeController extends Controller
         ]);
 
         DB::transaction(function () use ($validated, $component) {
+
             foreach ($validated['grades'] as $studentId => $gradeData) {
 
-                // Pastikan siswa memang berasal dari kelas komponen ini.
                 $student = Student::where('id', $studentId)
                     ->where('class_id', $component->class_id)
+                    ->where('status', 'aktif')
                     ->first();
 
                 if (!$student) {
                     throw ValidationException::withMessages([
-                        'grades' => 'Terdapat siswa yang tidak sesuai dengan kelas penilaian.',
+                        'grades' => 'Terdapat siswa yang tidak aktif atau tidak sesuai dengan kelas penilaian.',
                     ]);
                 }
 
                 $status = $gradeData['status'];
-
                 $score = $gradeData['score'] ?? null;
 
-                // Jika siswa tidak mengerjakan, nilai otomatis 0.
                 if ($status === 'not_submitted') {
                     $score = 0;
                     $databaseStatus = 'not_submitted';
-                }
-
-                // Jika siswa mengerjakan tetapi belum diperiksa,
-                // status tetap pending.
-                elseif ($status === 'completed' && $score === null) {
+                } elseif ($score === null) {
                     $databaseStatus = 'pending';
-                }
-
-                // Jika siswa mengerjakan dan sudah diperiksa.
-                else {
+                } else {
                     $databaseStatus = 'completed';
                 }
 
@@ -699,14 +710,21 @@ class GradeController extends Controller
      */
     public function finalize($componentId)
     {
-        $teacher = Auth::user()?->teacher;
-
-        if (!$teacher) {
-            abort(403, 'Data guru tidak ditemukan.');
-        }
+        $teacher = $this->getTeacher();
 
         $referenceComponent = GradeComponent::where('teacher_id', $teacher->id)
             ->findOrFail($componentId);
+
+        if ($this->isFinalized(
+            $referenceComponent->class_id,
+            $referenceComponent->subject_id,
+            $referenceComponent->semester,
+            $referenceComponent->academic_year
+        )) {
+            return back()->withErrors([
+                'finalization' => 'Kelompok penilaian ini sudah difinalisasi.',
+            ]);
+        }
 
         $components = GradeComponent::with('details')
             ->where('teacher_id', $teacher->id)
@@ -716,7 +734,6 @@ class GradeController extends Controller
             ->where('academic_year', $referenceComponent->academic_year)
             ->get();
 
-        // UTS dan UAS wajib tersedia.
         $hasUts = $components->contains('type', 'uts');
         $hasUas = $components->contains('type', 'uas');
 
@@ -726,19 +743,20 @@ class GradeController extends Controller
             ]);
         }
 
-        $students = Student::where('class_id', $referenceComponent->class_id)
-            ->orderBy('name')
-            ->get();
+        $students = $this->getActiveStudents(
+            $referenceComponent->class_id
+        );
 
         if ($students->isEmpty()) {
             return back()->withErrors([
-                'finalization' => 'Tidak ada siswa dalam kelas ini.',
+                'finalization' => 'Tidak ada siswa aktif dalam kelas ini.',
             ]);
         }
 
-        // Periksa seluruh status penilaian sebelum finalisasi.
+        // Pastikan semua siswa aktif sudah dinilai pada seluruh komponen.
         foreach ($components as $component) {
             foreach ($students as $student) {
+
                 $detail = $component->details
                     ->firstWhere('student_id', $student->id);
 
@@ -749,108 +767,112 @@ class GradeController extends Controller
                     ]);
                 }
 
-                if ($detail->status === 'completed' && $detail->score === null) {
+                if (
+                    $detail->status === 'completed' &&
+                    $detail->score === null
+                ) {
                     return back()->withErrors([
                         'finalization' => 'Masih terdapat nilai kosong pada komponen '
+                            . $component->name . '.',
+                    ]);
+                }
+
+                if (!in_array($detail->status, ['completed', 'not_submitted'], true)) {
+                    return back()->withErrors([
+                        'finalization' => 'Status penilaian belum valid pada komponen '
                             . $component->name . '.',
                     ]);
                 }
             }
         }
 
-        try {
-            DB::transaction(function () use (
-                $teacher,
-                $referenceComponent,
-                $components,
-                $students
-            ) {
-                $finalization = GradeFinalization::updateOrCreate(
-                    [
-                        'class_id' => $referenceComponent->class_id,
-                        'subject_id' => $referenceComponent->subject_id,
-                        'semester' => $referenceComponent->semester,
-                        'academic_year' => $referenceComponent->academic_year,
-                    ],
-                    [
-                        'teacher_id' => $teacher->id,
-                        'status' => 'finalized',
-                        'finalized_at' => now(),
-                    ]
-                );
+        DB::transaction(function () use (
+            $teacher,
+            $referenceComponent,
+            $components,
+            $students
+        ) {
 
-                // Hapus rekap lama jika kelompok sebelumnya pernah dibuka kembali.
-                $finalization->studentGrades()->delete();
+            $finalization = GradeFinalization::updateOrCreate(
+                [
+                    'class_id' => $referenceComponent->class_id,
+                    'subject_id' => $referenceComponent->subject_id,
+                    'semester' => $referenceComponent->semester,
+                    'academic_year' => $referenceComponent->academic_year,
+                ],
+                [
+                    'teacher_id' => $teacher->id,
+                    'status' => 'finalized',
+                    'finalized_at' => now(),
+                ]
+            );
 
-                foreach ($students as $student) {
-                    $weightedTotal = 0;
-                    $effectiveWeight = 0;
+            // Hapus rekap lama jika kelompok sebelumnya pernah dibuka kembali.
+            $finalization->studentGrades()->delete();
 
-                    foreach ($components as $component) {
-                        $detail = $component->details
-                            ->firstWhere('student_id', $student->id);
+            foreach ($students as $student) {
 
-                        $weight = (float) $component->weight;
-                            
-                        // Siswa tidak mengerjakan: bobot efektif 0%.
-                        // Bobot komponen tetap masuk penyebut.
-                        $score = $detail->status === 'not_submitted'
-                            ? 0
-                            : (float) $detail->score;
+                $weightedTotal = 0;
+                $totalWeight = 0;
 
-                        $weightedTotal += $score * $weight;
-                        $effectiveWeight += $weight;
-                    }
+                foreach ($components as $component) {
 
-                    if ($effectiveWeight <= 0) {
-                        throw ValidationException::withMessages([
-                            'finalization' => 'Nilai akhir siswa '
-                                . $student->name
-                                . ' tidak dapat dihitung karena tidak memiliki bobot efektif.',
-                        ]);
-                    }
+                    $detail = $component->details
+                        ->firstWhere('student_id', $student->id);
 
-                    $finalScore = round(
-                        $weightedTotal / $effectiveWeight,
-                        2
-                    );
+                    $weight = (float) $component->weight;
 
-                    $finalization->studentGrades()->create([
-                        'student_id' => $student->id,
-                        'final_score' => $finalScore,
+                    $score = $detail->status === 'not_submitted'
+                        ? 0
+                        : (float) $detail->score;
+
+                    // Semua bobot masuk penyebut.
+                    // Nilai tidak mengerjakan tetap dihitung sebagai 0.
+                    $weightedTotal += $score * $weight;
+                    $totalWeight += $weight;
+                }
+
+                if ($totalWeight <= 0) {
+                    throw ValidationException::withMessages([
+                        'finalization' => 'Nilai akhir siswa '
+                            . $student->name
+                            . ' tidak dapat dihitung karena total bobot masih 0.',
                     ]);
                 }
-            });
-        } catch (ValidationException $exception) {
-            throw $exception;
-        }
+
+                $finalScore = round(
+                    $weightedTotal / $totalWeight,
+                    2
+                );
+
+                $finalization->studentGrades()->create([
+                    'student_id' => $student->id,
+                    'final_score' => $finalScore,
+                ]);
+            }
+        });
 
         return redirect()
             ->route('guru.grades.index')
             ->with('success', 'Rekap nilai berhasil difinalisasi dan dikunci.');
     }
 
+    /**
+     * Mengubah bobot komponen penilaian.
+     */
     public function updateWeight(Request $request, $componentId)
     {
-        $teacher = Auth::user()?->teacher;
-
-        if (!$teacher) {
-            abort(403, 'Data guru tidak ditemukan.');
-        }
+        $teacher = $this->getTeacher();
 
         $component = GradeComponent::where('teacher_id', $teacher->id)
             ->findOrFail($componentId);
 
-        // Periksa apakah kelompok nilai sudah difinalisasi.
-        $finalized = GradeFinalization::where('class_id', $component->class_id)
-            ->where('teacher_id', $teacher->id)
-            ->where('subject_id', $component->subject_id)
-            ->where('semester', $component->semester)
-            ->where('academic_year', $component->academic_year)
-            ->where('status', 'finalized')
-            ->exists();
-
-        if ($finalized) {
+        if ($this->isFinalized(
+            $component->class_id,
+            $component->subject_id,
+            $component->semester,
+            $component->academic_year
+        )) {
             return back()->withErrors([
                 'weight' => 'Bobot tidak dapat diubah karena nilai sudah difinalisasi.',
             ]);
@@ -875,24 +897,22 @@ class GradeController extends Controller
         );
     }
 
-     /**
+    /**
      * Mengekspor rekap nilai siswa ke Excel.
+     *
+     * Jika sudah final, gunakan daftar siswa dan nilai akhir dari arsip.
      */
     public function export($componentId)
     {
-        $teacher = Auth::user()?->teacher;
+        $teacher = $this->getTeacher();
 
-        abort_unless($teacher, 403);
-
-        // Ambil komponen sebagai referensi kelompok penilaian.
         $referenceComponent = GradeComponent::with([
             'subject',
-            'schoolClass'
+            'schoolClass',
         ])
             ->where('teacher_id', $teacher->id)
             ->findOrFail($componentId);
 
-        // Ambil seluruh komponen dalam kelompok yang sama.
         $components = GradeComponent::with('details')
             ->where('teacher_id', $teacher->id)
             ->where('class_id', $referenceComponent->class_id)
@@ -902,35 +922,31 @@ class GradeController extends Controller
             ->orderBy('id')
             ->get();
 
-        // Ambil seluruh siswa dalam kelas.
-        $students = Student::where('class_id', $referenceComponent->class_id)
-            ->orderBy('name')
-            ->get();
-
-        // Periksa apakah kelompok sudah difinalisasi.
-        $finalization = GradeFinalization::where(
-            'class_id',
-            $referenceComponent->class_id
-        )
-            ->where('teacher_id', $teacher->id)
+        $finalization = GradeFinalization::with('studentGrades.student')
+            ->where('class_id', $referenceComponent->class_id)
             ->where('subject_id', $referenceComponent->subject_id)
             ->where('semester', $referenceComponent->semester)
             ->where('academic_year', $referenceComponent->academic_year)
             ->where('status', 'finalized')
             ->first();
 
-        // Ambil nilai resmi apabila sudah difinalisasi.
-        $finalScores = collect();
-
         if ($finalization) {
-            $finalScores = StudentSemesterGrade::where(
-                'grade_finalization_id',
-                $finalization->id
-            )
+            $students = $finalization->studentGrades
+                ->pluck('student')
+                ->filter()
+                ->sortBy('name')
+                ->values();
+
+            $finalScores = $finalization->studentGrades
                 ->pluck('final_score', 'student_id');
+        } else {
+            $students = $this->getActiveStudents(
+                $referenceComponent->class_id
+            );
+
+            $finalScores = collect();
         }
 
-        // Susun informasi awal Excel.
         $rows = [
             ['REKAP NILAI SISWA'],
             ['Mata Pelajaran', $referenceComponent->subject->name],
@@ -942,7 +958,6 @@ class GradeController extends Controller
             [],
         ];
 
-        // Susun judul kolom secara dinamis.
         $headings = [
             'No.',
             'NIS',
@@ -957,7 +972,6 @@ class GradeController extends Controller
 
         $rows[] = $headings;
 
-        // Susun data nilai masing-masing siswa.
         foreach ($students as $index => $student) {
 
             $row = [
@@ -975,15 +989,13 @@ class GradeController extends Controller
                 $detail = $component->details
                     ->firstWhere('student_id', $student->id);
 
-                if (!$detail || $detail->status === 'pending') {
-                    $row[] = 'Belum Dinilai';
-                    $allComplete = false;
-                    continue;
-                }
-
                 if (
-                    $detail->status === 'completed'
-                    && $detail->score === null
+                    !$detail ||
+                    $detail->status === 'pending' ||
+                    (
+                        $detail->status === 'completed' &&
+                        $detail->score === null
+                    )
                 ) {
                     $row[] = 'Belum Dinilai';
                     $allComplete = false;
@@ -998,16 +1010,12 @@ class GradeController extends Controller
                     $row[] = $score;
                 }
 
-                // Bobot tetap diperhitungkan meskipun siswa
-                // tidak mengerjakan dan memperoleh nilai 0.
                 $weightedTotal += $score * (float) $component->weight;
                 $totalWeight += (float) $component->weight;
             }
 
-            // Tentukan nilai akhir.
             if ($finalization) {
 
-                // Gunakan nilai resmi yang sudah disimpan.
                 $finalScore = $finalScores->get($student->id);
 
                 $row[] = $finalScore !== null
@@ -1033,7 +1041,6 @@ class GradeController extends Controller
             $rows[] = $row;
         }
 
-        // Buat nama file berdasarkan kelas dan mata pelajaran.
         $fileName = 'rekap-nilai-'
             . $referenceComponent->schoolClass->class_name
             . '-'

@@ -41,6 +41,7 @@ class Student extends Model
     public function classHistories(): HasMany
     {
         return $this->hasMany(StudentClassHistory::class, 'student_id')
+            ->orderBy('academic_year')
             ->orderBy('grade_level');
     }
 }
