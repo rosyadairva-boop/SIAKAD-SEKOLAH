@@ -14,7 +14,6 @@ return new class extends Migration
 
             $table->string('name');
             $table->string('grade_level');
-            $table->string('academic_year')->nullable();
             $table->string('homeroom_teacher')->nullable();
 
             $table->timestamps();
