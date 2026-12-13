@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\SchoolClass;
+use App\Models\SchoolSetting;
 
 class GradeController extends Controller
 {
@@ -793,6 +795,13 @@ class GradeController extends Controller
             $students
         ) {
 
+            $schoolSetting = SchoolSetting::with('principal')->find(1);
+            $principal = $schoolSetting?->principal;
+
+            $schoolClass = SchoolClass::with('homeroomTeacher')
+                ->find($referenceComponent->class_id);
+            $homeroomTeacher = $schoolClass?->homeroomTeacher;    
+
             $finalization = GradeFinalization::updateOrCreate(
                 [
                     'class_id' => $referenceComponent->class_id,
@@ -804,6 +813,12 @@ class GradeController extends Controller
                     'teacher_id' => $teacher->id,
                     'status' => 'finalized',
                     'finalized_at' => now(),
+
+                    'principal_name' => $principal?->name,
+                    'principal_nip' => $principal?->nip,
+
+                    'homeroom_teacher_name' => $homeroomTeacher?->name,
+                    'homeroom_teacher_nip' => $homeroomTeacher?->nip,
                 ]
             );
 
