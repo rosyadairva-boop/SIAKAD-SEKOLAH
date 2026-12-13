@@ -61,7 +61,21 @@ class StudentController extends Controller
     // 4. DETAIL SISWA
     public function show(Student $student)
     {
-        $student->load('schoolClass');
+        $student->load([
+            'schoolClass',
+            'classHistories.schoolClass',
+            'semesterGrades' => function ($query) {
+                $query->whereHas('finalization', function ($finalization) {
+                    $finalization->where('status', 'finalized');
+                })
+                ->with([
+                    'finalization.schoolClass',
+                    'finalization.subject',
+                    'finalization.teacher',
+                ])
+                ->orderByDesc('id');
+            },
+        ]);
 
         return view('admin.students.show', compact('student'));
     }
