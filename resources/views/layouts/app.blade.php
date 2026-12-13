@@ -129,111 +129,32 @@
 
         <div class="app-content">
 
-            {{-- HEADER --}}
-
-            <header class="app-header">
-
-                <div class="app-header-left">
-
-                    <button
-                        @click="toggle()"
-                        type="button"
-                        title="Tampilkan / sembunyikan menu"
-                        aria-label="Tampilkan / sembunyikan menu"
-                        :aria-expanded="window.innerWidth < 1024 ? mobileOpen : sidebarOpen"
-                        class="app-menu-toggle"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="app-menu-icon"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            aria-hidden="true"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M4 6h16M4 12h16M4 18h16"
-                            />
+            {{-- HEADER ATAS --}}
+            <header style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 24px; background:#fff; border-bottom:1px solid #e5e7eb;">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <button @click="toggle()" type="button"
+                            title="Tampilkan / sembunyikan menu"
+                            aria-label="Tampilkan / sembunyikan menu"
+                            style="display:inline-flex; padding:6px; color:#334155;">
+                        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
                     </button>
-
-                    <h1 class="app-page-title">
-
-                        @isset($header)
-
-                            {{ $header }}
-
-                        @elseif (View::hasSection('title'))
-
-                            @yield('title')
-
-                        @else
-
-                            {{ $title ?? 'Dashboard' }}
-
-                        @endisset
-
-                    </h1>
-
+                    <h1 style="font-size:20px; font-weight:700; color:#0f1b33;">@yield('title', 'Dashboard')</h1>
                 </div>
 
-
-                {{-- INFORMASI PENGGUNA --}}
-
-                <div class="app-header-right">
-
-                    <div class="app-date">
-
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="app-date-icon"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            aria-hidden="true"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                            />
-                        </svg>
-
-                        <span>
-                            {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
-                        </span>
-
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <span style="border:1px solid #e5e7eb; border-radius:999px; padding:6px 14px; font-size:12px; color:#475569;">
+                        📅 {{ now()->locale('id')->translatedFormat('l, d F Y') }}
+                    </span>
+                    <div style="text-align:right; line-height:1.3;">
+                        <div style="font-size:13px; font-weight:600; color:#0f1b33;">{{ $user->name }}</div>
+                        <div style="font-size:11px; color:#64748b;">{{ $roleLabel }}</div>
                     </div>
-
-
-                    <div class="app-user-info">
-
-                        <p class="app-user-name">
-                            {{ $user->name }}
-                        </p>
-
-                        <p class="app-user-role">
-                            {{ $roleLabel }}
-                        </p>
-
-                    </div>
-
-
-                    <a
-                        href="{{ route('profile.edit') }}"
-                        title="Pengaturan Profil"
-                        aria-label="Pengaturan Profil"
-                        class="app-profile-avatar"
-                    >
+                    <div style="width:36px; height:36px; border-radius:50%; background:#e5e7eb; display:flex; align-items:center; justify-content:center; font-weight:700; color:#13264b;">
                         {{ strtoupper(mb_substr($user->name, 0, 1)) }}
-                    </a>
-
+                    </div>
                 </div>
-
             </header>
 
 
@@ -287,7 +208,6 @@
 
             </div>
 
-
             @if (Route::has('login'))
 
                 <a
@@ -300,7 +220,6 @@
             @endif
 
         </header>
-
 
         <main class="app-main">
 

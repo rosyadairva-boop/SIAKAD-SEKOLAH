@@ -9,46 +9,38 @@
     $cards = [
         [
             'label'   => 'Total Guru',
-            'value'   => $totalGuru ?? 0,
-            'unit'    => 'Guru',
-            'link'    => 'Lihat detail guru',
+            'value'   => $totalGuru  ?? 0,
+            'link'    => 'Lihat guru',
             'route'   => 'admin.guru.index',
-            'cardBg'  => 'bg-gradient-to-r from-blue-50 to-white border-blue-100 border-l-4 border-l-[#294b78]',
-            'iconCol' => 'text-[#294b78]',
-            'hover'   => 'hover:text-blue-700',
+            'accent'  => 'border-l-4 border-l-[#1e3a8a]',
+            'iconBox' => 'bg-blue-50 text-[#1e3a8a]',
             'icon'    => 'M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z',
         ],
         [
             'label'   => 'Total Siswa',
             'value'   => $totalSiswa ?? 0,
-            'unit'    => 'Siswa',
-            'link'    => 'Lihat detail siswa',
+            'link'    => 'Lihat siswa',
             'route'   => 'admin.students.index',
-            'cardBg'  => 'bg-gradient-to-r from-teal-50 to-white border-teal-100 border-l-4 border-l-teal-600',
-            'iconCol' => 'text-teal-700',
-            'hover'   => 'hover:text-teal-700',
+            'accent'  => 'border-l-4 border-l-emerald-600',
+            'iconBox' => 'bg-emerald-50 text-emerald-700',
             'icon'    => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
         ],
         [
             'label'   => 'Total Kelas',
             'value'   => $totalKelas ?? 0,
-            'unit'    => 'Kelas',
-            'link'    => 'Lihat detail kelas',
+            'link'    => 'Lihat kelas',
             'route'   => 'admin.classes.index',
-            'cardBg'  => 'bg-gradient-to-r from-indigo-50 to-white border-indigo-100 border-l-4 border-l-indigo-500',
-            'iconCol' => 'text-indigo-700',
-            'hover'   => 'hover:text-indigo-700',
+            'accent'  => 'border-l-4 border-l-amber-500',
+            'iconBox' => 'bg-amber-50 text-amber-700',
             'icon'    => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
         ],
         [
             'label'   => 'Mata Pelajaran',
             'value'   => $totalMapel ?? 0,
-            'unit'    => 'Mapel',
-            'link'    => 'Lihat detail mapel',
+            'link'    => 'Lihat mapel',
             'route'   => 'admin.subjects.index',
-            'cardBg'  => 'bg-gradient-to-r from-slate-50 to-white border-slate-200 border-l-4 border-l-slate-600',
-            'iconCol' => 'text-slate-700',
-            'hover'   => 'hover:text-slate-900',
+            'accent'  => 'border-l-4 border-l-indigo-600',
+            'iconBox' => 'bg-indigo-50 text-indigo-700',
             'icon'    => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
         ],
     ];
@@ -84,77 +76,57 @@
 <div class="space-y-5">
 
     {{-- BANNER SAMBUTAN --}}
-    <section
-        class="relative min-h-[280px] rounded-2xl overflow-hidden bg-[#0f2447] shadow-md"
-        style="background-image: linear-gradient(90deg, rgba(10,28,58,0.95) 0%, rgba(10,28,58,0.72) 32%, rgba(10,28,58,0.15) 62%, rgba(10,28,58,0) 100%), url('{{ asset('images/foto_guru.jpeg') }}'); background-size: cover; background-position: center 35%;"
-    >
-        <div class="relative z-10 min-h-[280px] flex flex-col justify-between gap-4 p-7 md:p-10 md:flex-row md:items-center">
-            <div class="max-w-lg text-white">
-                <h2 class="text-3xl md:text-4xl font-bold leading-tight">
-                    Selamat Datang,
+    <section class="rounded-2xl border border-slate-200/80 bg-gradient-to-r from-[#0e203d] via-[#17305c] to-[#234a7d] p-6 text-white shadow-sm">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <span class="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-blue-100">
+                    Panel Administrator
+                </span>
+                <h2 class="mt-2 text-2xl font-bold tracking-tight">
+                    Selamat Datang, {{ auth()->user()->name }}!
                 </h2>
-
-                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-0.5">
-                    <span class="text-3xl md:text-4xl font-bold leading-tight">
-                        {{ auth()->user()->name }}!
-                    </span>
-                </div>
-
-                <p class="mt-3 text-sm text-blue-100">
-                    Ringkasan data akademik dan administrasi sekolah hari ini.
+                <p class="mt-1 text-sm text-blue-100/90">
+                    Ringkasan data akademik sekolah hari ini.
                 </p>
-
-                <div class="mt-5 flex flex-wrap items-center gap-3">
-                    <a href="{{ $r('admin.guru.index') }}"
-                       class="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-4 py-2 text-sm font-medium hover:bg-white/25 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
-                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
-                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3" y="4" width="18" height="18" rx="2"/>
-                            <path d="M16 2v4M8 2v4M3 10h18"/>
-                        </svg>
-                        Kelola Data Akademik
-                    </a>
-                </div>
             </div>
 
-            <div class="self-start md:self-end rounded-xl bg-black/25 backdrop-blur-xs border border-white/15 px-4 py-3 text-left md:text-right text-white">
+            <div class="rounded-xl bg-white/10 px-4 py-3 text-left sm:text-right">
                 <p class="text-xs font-medium text-blue-100">
                     {{ now()->locale('id')->translatedFormat('l, d F Y') }}
                 </p>
-                <p class="mt-0.5 text-sm font-semibold">
-                    Tahun Ajaran {{ $tahunAjaran ?? '-' }}
+                <p class="mt-0.5 text-sm font-semibold text-white">
+                    Tahun Ajaran {{ $tahunAjaran ?? (now()->month >= 7 ? now()->year . '/' . (now()->year + 1) : (now()->year - 1) . '/' . now()->year) }}
                 </p>
             </div>
         </div>
     </section>
 
     {{-- RINGKASAN DATA --}}
-    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <section class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($cards as $c)
             <a href="{{ $r($c['route']) }}"
-               class="group block rounded-xl px-5 py-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#294b78] {{ $c['cardBg'] }}">
-                <div class="flex items-start justify-between gap-2">
-                    <p class="text-sm font-semibold text-slate-800">
-                        {{ $c['label'] }}
-                    </p>
+               class="group block rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#234a7d] {{ $c['accent'] }}">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500 transition-colors group-hover:text-slate-700">
+                            {{ $c['label'] }}
+                        </p>
+                        <p class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
+                            {{ $c['value'] }}
+                        </p>
+                    </div>
 
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0 transition-transform duration-200 group-hover:scale-105 {{ $c['iconCol'] }}" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"
-                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="{{ $c['icon'] }}"/>
-                    </svg>
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 {{ $c['iconBox'] }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                             stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="{{ $c['icon'] }}"/>
+                        </svg>
+                    </div>
                 </div>
 
-                <div class="mt-3 flex items-end justify-between gap-2">
-                    <p class="text-2xl font-bold text-slate-800">
-                        {{ $c['value'] }}
-                        <span class="text-sm font-normal text-slate-600">{{ $c['unit'] }}</span>
-                    </p>
-
-                    <span class="text-xs text-slate-600 transition-colors {{ $c['hover'] }}">
-                        {{ $c['link'] }}
-                    </span>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs font-semibold text-slate-600 group-hover:text-[#1e3a8a]">
+                    <span>{{ $c['link'] }}</span>
+                    <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
                 </div>
             </a>
         @endforeach
