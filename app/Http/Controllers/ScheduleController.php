@@ -31,7 +31,7 @@ class ScheduleController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('schedules.index', compact('schedules'));
+        return view('admin.schedules.index', compact('schedules'));
     }
 
     public function create()
@@ -40,7 +40,7 @@ class ScheduleController extends Controller
         $subjects = Subject::orderBy('name')->get();
         $teachers = Teacher::orderBy('name')->get();
 
-        return view('schedules.create', compact(
+        return view('admin.schedules.create', compact(
             'classes',
             'subjects',
             'teachers'
@@ -75,7 +75,7 @@ class ScheduleController extends Controller
     {
         $schedule->load(['schoolClass', 'subject', 'teacher']);
 
-        return view('schedules.show', compact('schedule'));
+        return view('admin.schedules.show', compact('schedule'));
     }
 
     public function edit(Schedule $schedule)
@@ -84,7 +84,7 @@ class ScheduleController extends Controller
         $subjects = Subject::orderBy('name')->get();
         $teachers = Teacher::orderBy('name')->get();
 
-        return view('schedules.edit', compact(
+        return view('admin.schedules.edit', compact(
             'schedule',
             'classes',
             'subjects',

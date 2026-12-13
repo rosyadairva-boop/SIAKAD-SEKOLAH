@@ -9,173 +9,260 @@
     $cards = [
         [
             'label'   => 'Total Guru',
-            'value'   => $totalGuru  ?? 0,
-            'link'    => 'Lihat guru',
+            'value'   => $totalGuru ?? 0,
+            'unit'    => 'Guru',
+            'link'    => 'Lihat detail guru',
             'route'   => 'admin.guru.index',
-            'accent'  => 'border-l-4 border-l-[#1e3a8a]',
-            'iconBox' => 'bg-blue-50 text-[#1e3a8a]',
+            'cardBg'  => 'bg-gradient-to-r from-blue-50 to-white border-blue-100 border-l-4 border-l-[#294b78]',
+            'iconCol' => 'text-[#294b78]',
+            'hover'   => 'hover:text-blue-700',
             'icon'    => 'M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z',
         ],
         [
             'label'   => 'Total Siswa',
             'value'   => $totalSiswa ?? 0,
-            'link'    => 'Lihat siswa',
+            'unit'    => 'Siswa',
+            'link'    => 'Lihat detail siswa',
             'route'   => 'admin.students.index',
-            'accent'  => 'border-l-4 border-l-emerald-600',
-            'iconBox' => 'bg-emerald-50 text-emerald-700',
+            'cardBg'  => 'bg-gradient-to-r from-teal-50 to-white border-teal-100 border-l-4 border-l-teal-600',
+            'iconCol' => 'text-teal-700',
+            'hover'   => 'hover:text-teal-700',
             'icon'    => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
         ],
         [
             'label'   => 'Total Kelas',
             'value'   => $totalKelas ?? 0,
-            'link'    => 'Lihat kelas',
+            'unit'    => 'Kelas',
+            'link'    => 'Lihat detail kelas',
             'route'   => 'admin.classes.index',
-            'accent'  => 'border-l-4 border-l-amber-500',
-            'iconBox' => 'bg-amber-50 text-amber-700',
+            'cardBg'  => 'bg-gradient-to-r from-indigo-50 to-white border-indigo-100 border-l-4 border-l-indigo-500',
+            'iconCol' => 'text-indigo-700',
+            'hover'   => 'hover:text-indigo-700',
             'icon'    => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
         ],
         [
             'label'   => 'Mata Pelajaran',
             'value'   => $totalMapel ?? 0,
-            'link'    => 'Lihat mapel',
+            'unit'    => 'Mapel',
+            'link'    => 'Lihat detail mapel',
             'route'   => 'admin.subjects.index',
-            'accent'  => 'border-l-4 border-l-indigo-600',
-            'iconBox' => 'bg-indigo-50 text-indigo-700',
+            'cardBg'  => 'bg-gradient-to-r from-slate-50 to-white border-slate-200 border-l-4 border-l-slate-600',
+            'iconCol' => 'text-slate-700',
+            'hover'   => 'hover:text-slate-900',
             'icon'    => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
         ],
     ];
 
     $tindakLanjut = [
-        ['Data Guru',      'Kelola akun dan data guru.',                'admin.guru.index',     'bg-blue-50 text-[#1e3a8a]'],
-        ['Data Siswa',     'Kelola identitas dan data akademik siswa.', 'admin.students.index', 'bg-emerald-50 text-emerald-700'],
-        ['Data Kelas',     'Kelola kelas dan tahun ajaran.',            'admin.classes.index',  'bg-amber-50 text-amber-700'],
-        ['Mata Pelajaran', 'Kelola data mata pelajaran sekolah.',       'admin.subjects.index', 'bg-indigo-50 text-indigo-700'],
+        [
+            'title'       => 'Data Guru',
+            'desc'        => 'Kelola akun dan data guru',
+            'route'       => 'admin.guru.index',
+            'badgeText'   => 'Utama',
+            'badgeClass'  => 'bg-red-50 text-red-700',
+            'dotClass'    => 'bg-red-500',
+            'icon'        => 'M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z',
+        ],
+        [
+            'title'       => 'Data Siswa',
+            'desc'        => 'Periksa identitas dan rombel siswa',
+            'route'       => 'admin.students.index',
+            'badgeText'   => 'Aktif',
+            'badgeClass'  => 'bg-green-50 text-green-700',
+            'dotClass'    => 'bg-green-500',
+            'icon'        => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
+        ],
+        [
+            'title'       => 'Data Kelas & Mapel',
+            'desc'        => 'Atur rombongan belajar dan mata pelajaran',
+            'route'       => 'admin.classes.index',
+            'badgeText'   => 'Pengaturan',
+            'badgeClass'  => 'bg-slate-100 text-slate-600',
+            'dotClass'    => null,
+            'icon'        => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
+        ],
     ];
+
+    $jumlahKeluhan = !empty($keluhans) ? count($keluhans) : 0;
 @endphp
 
-{{-- Banner Sambutan --}}
-<div class="mb-7 rounded-2xl border border-slate-200/80 bg-gradient-to-r from-[#0e203d] via-[#17305c] to-[#234a7d] p-6 text-white shadow-sm">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-            <span class="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-blue-100">
-                Panel Administrator
-            </span>
-            <h2 class="mt-2 text-2xl font-bold tracking-tight">
-                Selamat Datang, {{ auth()->user()->name }}!
-            </h2>
-            <p class="mt-1 text-sm text-blue-100/90">
-                Ringkasan data akademik sekolah hari ini.
-            </p>
-        </div>
+<div class="space-y-5">
 
-        <div class="rounded-xl bg-white/10 px-4 py-3 text-left sm:text-right">
-            <p class="text-xs font-medium text-blue-100">
-                {{ now()->locale('id')->translatedFormat('l, d F Y') }}
-            </p>
-            <p class="mt-0.5 text-sm font-semibold text-white">
-                Tahun Ajaran {{ $tahunAjaran ?? '-' }}
-            </p>
-        </div>
-    </div>
-</div>
+    {{-- BANNER SAMBUTAN (Mengikuti gaya banner guru) --}}
+    <section
+        class="relative min-h-[280px] rounded-2xl overflow-hidden bg-[#0f2447] shadow-md"
+        style="background-image: linear-gradient(90deg, rgba(10,28,58,0.95) 0%, rgba(10,28,58,0.72) 32%, rgba(10,28,58,0.15) 62%, rgba(10,28,58,0) 100%), url('{{ asset('images/foto_guru.jpeg') }}'); background-size: cover; background-position: center 35%;"
+    >
+        <div class="relative z-10 min-h-[280px] flex flex-col justify-between gap-4 p-7 md:p-10 md:flex-row md:items-center">
+            <div class="max-w-lg text-white">
+                <h2 class="text-3xl md:text-4xl font-bold leading-tight">
+                    Selamat Datang,
+                </h2>
 
-{{-- Kartu Ringkasan (Seluruh area card langsung bisa diklik) --}}
-<div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-    @foreach ($cards as $c)
-        <a href="{{ $r($c['route']) }}"
-           class="group block rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#234a7d] {{ $c['accent'] }}">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <p class="text-sm font-medium text-slate-500 transition-colors group-hover:text-slate-700">
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-0.5">
+                    <span class="text-3xl md:text-4xl font-bold leading-tight">
+                        {{ auth()->user()->name }}!
+                    </span>
+
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/20 border border-white/20 px-3 py-1 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-amber-300" aria-hidden="true"></span>
+                        Administrator
+                    </span>
+                </div>
+
+                <p class="mt-3 text-sm text-blue-100">
+                    Ringkasan data akademik dan administrasi sekolah hari ini.
+                </p>
+
+                <div class="mt-5 flex flex-wrap items-center gap-3">
+                    <a href="{{ $r('admin.guru.index') }}"
+                       class="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-4 py-2 text-sm font-medium hover:bg-white/25 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
+                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/>
+                            <path d="M16 2v4M8 2v4M3 10h18"/>
+                        </svg>
+                        Kelola Data Akademik
+                    </a>
+                </div>
+            </div>
+
+            <div class="self-start md:self-end rounded-xl bg-black/25 backdrop-blur-xs border border-white/15 px-4 py-3 text-left md:text-right text-white">
+                <p class="text-xs font-medium text-blue-100">
+                    {{ now()->locale('id')->translatedFormat('l, d F Y') }}
+                </p>
+                <p class="mt-0.5 text-sm font-semibold">
+                    Tahun Ajaran {{ $tahunAjaran ?? '-' }}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    {{-- RINGKASAN DATA (Gaya kartu seperti dashboard guru) --}}
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        @foreach ($cards as $c)
+            <a href="{{ $r($c['route']) }}"
+               class="group block rounded-xl px-5 py-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#294b78] {{ $c['cardBg'] }}">
+                <div class="flex items-start justify-between gap-2">
+                    <p class="text-sm font-semibold text-slate-800">
                         {{ $c['label'] }}
                     </p>
-                    <p class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
-                        {{ $c['value'] }}
-                    </p>
-                </div>
-
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 {{ $c['iconBox'] }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                         stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $c['icon'] }}"/>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0 transition-transform duration-200 group-hover:scale-105 {{ $c['iconCol'] }}" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="{{ $c['icon'] }}"/>
                     </svg>
                 </div>
+
+                <div class="mt-3 flex items-end justify-between gap-2">
+                    <p class="text-2xl font-bold text-slate-800">
+                        {{ $c['value'] }}
+                        <span class="text-sm font-normal text-slate-600">{{ $c['unit'] }}</span>
+                    </p>
+                    <span class="text-xs text-slate-600 transition-colors {{ $c['hover'] }}">
+                        {{ $c['link'] }}
+                    </span>
+                </div>
+            </a>
+        @endforeach
+    </section>
+
+    {{-- KELUHAN & TINDAK LANJUT --}}
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+
+        {{-- KOTAK KELUHAN & PERMINTAAN AKUN MASUK --}}
+        <div class="lg:col-span-2 bg-white/90 rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-t-[3px] border-[#294b78] border-b border-b-slate-100 flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="font-semibold text-slate-800">Keluhan &amp; Permintaan Akun Masuk</h3>
+                    <p class="text-xs text-slate-500 mt-1">Daftar pesan yang dikirim melalui halaman login</p>
+                </div>
+
+                @if ($jumlahKeluhan > 0)
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200/70 px-3 py-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>
+                        {{ $jumlahKeluhan }} Pesan
+                    </span>
+                @endif
             </div>
 
-            <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs font-semibold text-slate-600 group-hover:text-[#1e3a8a]">
-                <span>{{ $c['link'] }}</span>
-                <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
-            </div>
-        </a>
-    @endforeach
-</div>
-
-{{-- Panel Bawah --}}
-<div class="mt-6 grid gap-6 lg:grid-cols-3">
-
-    {{-- Kotak Keluhan & Permintaan Akun Masuk --}}
-    <section class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs lg:col-span-2">
-        <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-6 py-4">
-            <div>
-                <h3 class="text-base font-bold text-slate-900">Keluhan &amp; Permintaan Akun Masuk</h3>
-                <p class="text-xs text-slate-500">Daftar pesan yang dikirim melalui halaman login.</p>
-            </div>
-            @if (!empty($keluhans) && count($keluhans))
-                <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
-                    {{ count($keluhans) }} Pesan
-                </span>
+            @if ($jumlahKeluhan > 0)
+                <div class="divide-y divide-slate-100">
+                    @foreach ($keluhans as $item)
+                        <div class="px-5 py-4 transition-colors hover:bg-slate-50/80">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-sm font-semibold text-slate-800">{{ $item->nama }}</p>
+                                <span class="text-xs text-slate-500">
+                                    {{ optional($item->created_at)->diffForHumans() ?? '-' }}
+                                </span>
+                            </div>
+                            <p class="mt-0.5 text-xs font-medium text-[#294b78]">
+                                Kontak: {{ $item->kontak }}
+                            </p>
+                            <p class="mt-2 rounded-lg bg-slate-50 border border-slate-100 px-3.5 py-2.5 text-sm text-slate-700">
+                                {{ $item->pesan }}
+                            </p>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="p-4">
+                    <div class="min-h-[230px] rounded-xl border border-blue-100 bg-blue-50/60 flex flex-col items-center justify-center text-center p-6">
+                        <div class="w-12 h-12 rounded-xl bg-white border border-blue-100 text-[#294b78] flex items-center justify-center mb-3 shadow-2xs">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none"
+                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            </svg>
+                        </div>
+                        <h4 class="font-semibold text-slate-800">
+                            Belum ada pesan masuk
+                        </h4>
+                        <p class="text-sm text-slate-500 mt-1">
+                            Permintaan bantuan akun dari halaman login akan tampil di sini.
+                        </p>
+                    </div>
+                </div>
             @endif
         </div>
 
-        @if (!empty($keluhans) && count($keluhans))
-            <div class="divide-y divide-slate-100">
-                @foreach ($keluhans as $item)
-                    <div class="px-6 py-4 transition-colors hover:bg-slate-50/70">
-                        <div class="flex items-center justify-between gap-2">
-                            <p class="font-semibold text-slate-900">{{ $item->nama }}</p>
-                            <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-500">
-                                {{ $item->created_at->diffForHumans() }}
-                            </span>
-                        </div>
-                        <p class="mt-1 text-xs font-medium text-[#1e3a8a]">Kontak: {{ $item->kontak }}</p>
-                        <p class="mt-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm text-slate-700">{{ $item->pesan }}</p>
-                    </div>
+        {{-- TINDAK LANJUT & INFORMASI (Samakan ritme dengan panel guru) --}}
+        <div class="bg-white/90 rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+                <h3 class="font-semibold text-slate-800">Tindak Lanjut &amp; Informasi</h3>
+                <p class="text-xs text-slate-500 mt-1">Informasi yang perlu diperhatikan.</p>
+            </div>
+
+            <div class="px-4">
+                @foreach ($tindakLanjut as $item)
+                    <a href="{{ $r($item['route']) }}"
+                       class="flex items-center gap-3 py-3.5 {{ !$loop->last ? 'border-b border-slate-100' : '' }} hover:bg-slate-50 transition-colors">
+                        <span class="w-9 h-9 shrink-0 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px]" fill="none"
+                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="{{ $item['icon'] }}"/>
+                            </svg>
+                        </span>
+
+                        <span class="flex-1 min-w-0">
+                            <span class="block text-sm font-semibold text-slate-800">{{ $item['title'] }}</span>
+                            <span class="block text-xs text-slate-500 mt-0.5">{{ $item['desc'] }}</span>
+                        </span>
+
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-medium rounded-full px-2.5 py-1 {{ $item['badgeClass'] }}">
+                            @if ($item['dotClass'])
+                                <span class="w-1.5 h-1.5 rounded-full {{ $item['dotClass'] }}" aria-hidden="true"></span>
+                            @endif
+                            {{ $item['badgeText'] }}
+                        </span>
+                    </a>
                 @endforeach
             </div>
-        @else
-            <div class="flex min-h-[260px] flex-col items-center justify-center p-6 text-center">
-                <p class="text-sm font-medium text-slate-500">Belum ada keluhan atau permintaan akun yang masuk.</p>
-            </div>
-        @endif
+        </div>
+
     </section>
 
-    {{-- Akses Cepat --}}
-    <section class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
-        <div class="border-b border-slate-100 bg-slate-50/70 px-6 py-4">
-            <h3 class="text-base font-bold text-slate-900">Tindak Lanjut &amp; Informasi</h3>
-            <p class="text-xs text-slate-500">Akses cepat pengelolaan data.</p>
-        </div>
-        <div class="divide-y divide-slate-100">
-            @foreach ($tindakLanjut as [$judul, $desc, $route, $badge])
-                <a href="{{ $r($route) }}"
-                   class="group flex items-center justify-between gap-3 px-6 py-4 transition-colors hover:bg-slate-50">
-                    <div class="flex items-center gap-3.5">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold {{ $badge }}">
-                            {{ strtoupper(mb_substr($judul, 5, 1) ?: mb_substr($judul, 0, 1)) }}
-                        </span>
-                        <div>
-                            <p class="text-sm font-semibold text-slate-800 transition-colors group-hover:text-[#1e3a8a]">
-                                {{ $judul }}
-                            </p>
-                            <p class="text-xs text-slate-500">{{ $desc }}</p>
-                        </div>
-                    </div>
-                    <span class="text-slate-400 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#1e3a8a]" aria-hidden="true">
-                        &rsaquo;
-                    </span>
-                </a>
-            @endforeach
-        </div>
-    </section>
 </div>
 @endsection

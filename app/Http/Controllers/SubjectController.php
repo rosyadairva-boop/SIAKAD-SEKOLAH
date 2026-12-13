@@ -22,13 +22,13 @@ class SubjectController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('subjects.index', compact('subjects'));
+        return view('admin.subjects.index', compact('subjects'));
     }
 
     // Menampilkan form tambah mata pelajaran
     public function create()
     {
-        return view('subjects.create');
+        return view('admin.subjects.create');
     }
 
     // Menyimpan mata pelajaran baru
@@ -53,7 +53,7 @@ class SubjectController extends Controller
         $subject = Subject::with('schedules.schoolClass', 'schedules.teacher')
             ->findOrFail($id);
 
-        return view('subjects.show', compact('subject'));
+        return view('admin.subjects.show', compact('subject'));
     }
 
     // Menampilkan form edit mata pelajaran
@@ -61,7 +61,7 @@ class SubjectController extends Controller
     {
         $subject = Subject::findOrFail($id);
 
-        return view('subjects.edit', compact('subject'));
+        return view('admin.subjects.edit', compact('subject'));
     }
 
     // Memperbarui mata pelajaran

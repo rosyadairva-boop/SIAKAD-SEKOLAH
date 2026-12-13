@@ -62,9 +62,6 @@
                     </form>
 
                     <div class="flex items-center gap-2.5 w-full md:w-auto justify-end">
-                        <a href="{{ route('admin.dashboard') }}" class="bg-[#6B7280] hover:bg-[#4B5563] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
-                            Kembali
-                        </a>
                         <a href="{{ route('admin.schedules.create') }}" class="bg-[#15803D] hover:bg-[#166534] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
                             + Tambah Jadwal
                         </a>
