@@ -110,8 +110,8 @@ class AdminStudentHistoryDatesTest extends TestCase
 
         $this->assertDatabaseHas('student_class_histories', [
             'id' => $history->id,
-            'started_at' => '2026-07-13',
-            'ended_at' => '2027-06-20',
+            'started_at' => '2026-07-13 00:00:00',
+            'ended_at' => '2027-06-20 00:00:00',
             'status' => 'selesai',
         ]);
     }
