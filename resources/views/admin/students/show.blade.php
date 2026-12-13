@@ -1,3 +1,4 @@
+
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -116,6 +117,30 @@
             color: #64748b;
         }
 
+        .history-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .history-berlangsung {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .history-selesai {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .history-berhenti {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
         .semester-card {
             border: 1px solid #dbe3ef;
             border-radius: 10px;
@@ -215,6 +240,60 @@
         .btn-delete {
             background: #dc2626;
             color: white;
+        }
+
+        .history-date-form {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+        }
+
+        .history-date-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .history-date-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        .history-date-field input {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .history-save-btn {
+            margin-top: 12px;
+            padding: 9px 16px;
+            background: #263b60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .history-error {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 600px) {
+            .history-date-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (max-width: 600px) {
@@ -324,32 +403,138 @@
             {{-- RIWAYAT KELAS --}}
             <div class="section-card">
                 <h2 class="section-title">Riwayat Kelas</h2>
+
                 <p class="section-description">
-                    Daftar riwayat kelas yang tercatat pada sistem.
+                    Daftar perjalanan akademik siswa berdasarkan tahun ajaran.
+                    Admin dapat memperbarui tanggal mulai dan tanggal selesai
+                    tanpa mengubah status riwayat.
                 </p>
 
-                @forelse($student->classHistories as $history)
-                    <div class="history-item">
-                        <p class="history-heading">
-                            {{ $history->grade_level }}
-                            - {{ $history->schoolClass?->class_name ?? '-' }}
-                        </p>
-
-                        <p class="history-subtext">
-                            Tahun Ajaran:
-                            {{ $history->academic_year }}
-                        </p>
-
-                        <p class="history-subtext">
-                            Status:
-                            {{ ucfirst($history->status) }}
-                        </p>
+                @if(session('success'))
+                    <div style="padding: 12px 15px; margin-bottom: 15px; background: #dcfce7; color: #166534; border-radius: 7px; font-size: 14px;">
+                        {{ session('success') }}
                     </div>
-                @empty
-                    <div class="empty-state">
-                        Belum ada riwayat kelas yang tercatat.
-                    </div>
-                @endforelse
+                @endif
+
+                <div class="history-list">
+                    @forelse($student->classHistories as $history)
+                        <div class="history-item">
+
+                            <p class="history-heading">
+                                {{ $history->grade_level }}
+                                - {{ $history->schoolClass?->class_name ?? '-' }}
+                            </p>
+
+                            <p class="history-subtext">
+                                Tahun Ajaran: {{ $history->academic_year }}
+                            </p>
+
+                            <p class="history-subtext">
+                                Mulai:
+                                {{ $history->started_at?->format('d-m-Y') ?? 'Belum tercatat' }}
+                            </p>
+
+                            <p class="history-subtext">
+                                Selesai:
+                                {{ $history->ended_at?->format('d-m-Y') ?? ($history->status === 'berlangsung' ? 'Masih berlangsung' : 'Belum tercatat') }}
+                            </p>
+
+                            {{-- STATUS RIWAYAT --}}
+                            @if($history->status === 'berlangsung')
+                                <span class="history-status history-berlangsung">
+                                    Sedang Berlangsung
+                                </span>
+                            @elseif($history->status === 'selesai')
+                                <span class="history-status history-selesai">
+                                    Selesai
+                                </span>
+                            @elseif($history->status === 'berhenti')
+                                <span class="history-status history-berhenti">
+                                    Berhenti
+                                </span>
+                            @else
+                                <span class="history-status">
+                                    {{ ucfirst($history->status) }}
+                                </span>
+                            @endif
+
+                            {{-- FORM PENGATURAN TANGGAL --}}
+                            <form
+                                method="POST"
+                                action="{{ route('admin.students.histories.dates.update', [
+                                    'student' => $student->id,
+                                    'history' => $history->id
+                                ]) }}"
+                                class="history-date-form"
+                            >
+                                @csrf
+                                @method('PUT')
+
+                                <p class="history-heading" style="font-size: 14px;">
+                                    Pengaturan Tanggal Riwayat
+                                </p>
+
+                                <div class="history-date-grid">
+
+                                    {{-- TANGGAL MULAI --}}
+                                    <div class="history-date-field">
+                                        <label for="started_at_{{ $history->id }}">
+                                            Tanggal Mulai
+                                        </label>
+
+                                        <input
+                                            type="date"
+                                            id="started_at_{{ $history->id }}"
+                                            name="started_at"
+                                            value="{{ $history->started_at?->format('Y-m-d') }}"
+                                        >
+
+                                        @error('started_at')
+                                            <p class="history-error">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+
+                                    {{-- TANGGAL SELESAI --}}
+                                    @if($history->status !== 'berlangsung')
+                                        <div class="history-date-field">
+                                            <label for="ended_at_{{ $history->id }}">
+                                                Tanggal Selesai
+                                            </label>
+
+                                            <input
+                                                type="date"
+                                                id="ended_at_{{ $history->id }}"
+                                                name="ended_at"
+                                                value="{{ $history->ended_at?->format('Y-m-d') }}"
+                                            >
+
+                                            @error('ended_at')
+                                                <p class="history-error">{{ $message }}</p>
+                                            @enderror
+                                        </div>
+                                    @else
+                                        <div class="history-date-field">
+                                            <label>Tanggal Selesai</label>
+                                            <p class="history-subtext">
+                                                Tidak perlu diisi selama riwayat berlangsung.
+                                            </p>
+                                        </div>
+                                    @endif
+
+                                </div>
+
+                                <button type="submit" class="history-save-btn">
+                                    Simpan Tanggal
+                                </button>
+                            </form>
+
+                        </div>
+                    @empty
+                        <div class="empty-state">
+                            Belum ada riwayat kelas yang tercatat.
+                        </div>
+                    @endforelse
+                </div>
             </div>
 
             {{-- RIWAYAT NILAI --}}
@@ -487,7 +672,7 @@
 
                     <form method="POST"
                           action="{{ route('admin.students.destroy', $student->id) }}"
-                          onsubmit="return confirm('Yakin ingin menghapus data siswa ini? Tindakan ini tidak bisa dibatalkan.');">
+                          class="form-hapus-siswa">
                         @csrf
                         @method('DELETE')
 
@@ -501,4 +686,80 @@
 
         </div>
     </div>
+
+    {{-- SWEETALERT2 HAPUS SISWA --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const formHapus = document.querySelector('.form-hapus-siswa');
+
+            if (!formHapus) return;
+
+            formHapus.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                if (typeof Swal === 'undefined') {
+                    alert('SweetAlert2 belum dimuat. Periksa library SweetAlert2 pada layout.');
+                    return;
+                }
+
+                Swal.fire({
+                    title: 'Hapus Data Siswa?',
+                    text: 'Data siswa yang dihapus tidak dapat dikembalikan.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Ya, Hapus Siswa',
+                    cancelButtonText: 'Batal',
+
+                    showLoaderOnConfirm: true,
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    allowEscapeKey: () => !Swal.isLoading(),
+
+                    preConfirm: async () => {
+                        try {
+                            const response = await fetch(formHapus.action, {
+                                method: 'POST',
+                                body: new FormData(formHapus),
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                    'Accept': 'application/json'
+                                }
+                            });
+
+                            const data = await response.json();
+
+                            if (!response.ok || !data.success) {
+                                throw new Error(
+                                    data.message || 'Gagal menghapus data siswa.'
+                                );
+                            }
+
+                            return data;
+
+                        } catch (error) {
+                            Swal.showValidationMessage(error.message);
+                            return false;
+                        }
+                    }
+                }).then(async (hasil) => {
+                    if (hasil.isConfirmed && hasil.value) {
+
+                        await Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil!',
+                            text: 'Data siswa berhasil dihapus.',
+                            showConfirmButton: false,
+                            timer: 1500,
+                            timerProgressBar: false,
+                            allowOutsideClick: false,
+                            allowEscapeKey: false
+                        });
+
+                        window.location.href = "{{ route('admin.students.index') }}";
+                    }
+                });
+            });
+        });
+    </script>
 </x-app-layout>

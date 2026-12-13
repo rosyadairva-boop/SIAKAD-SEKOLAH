@@ -19,12 +19,9 @@ class BackfillStudentClassHistories extends Command
         $skipped = 0;
 
         DB::transaction(function () use (&$created, &$skipped) {
-
             Student::with('schoolClass')
                 ->chunkById(100, function ($students) use (&$created, &$skipped) {
-
                     foreach ($students as $student) {
-
                         $class = $student->schoolClass;
 
                         if (!$class) {
@@ -34,28 +31,30 @@ class BackfillStudentClassHistories extends Command
 
                         $gradeLevel = strtoupper(trim((string) $class->grade));
 
-                        $exists = StudentClassHistory::where(
-                            'student_id',
-                            $student->id
-                        )->where('class_id', $class->id)
-                         ->where('academic_year', $class->academic_year)
-                         ->exists();
+                        $exists = StudentClassHistory::where('student_id', $student->id)
+                            ->where('class_id', $class->id)
+                            ->where('academic_year', $class->academic_year)
+                            ->exists();
 
                         if ($exists) {
                             $skipped++;
                             continue;
                         }
 
+                        $historyStatus = match ($student->status) {
+                            'berhenti' => 'berhenti',
+                            'alumni' => 'selesai',
+                            default => 'berlangsung',
+                        };
+
                         StudentClassHistory::create([
                             'student_id' => $student->id,
                             'class_id' => $class->id,
                             'grade_level' => $gradeLevel,
                             'academic_year' => $class->academic_year,
-                            'status' => match ($student->status) {
-                                'berhenti' => 'berhenti',
-                                'alumni' => 'selesai',
-                                default => 'berlangsung',
-                            },
+                            'status' => $historyStatus,
+                            'started_at' => null,
+                            'ended_at' => null,
                         ]);
 
                         $created++;

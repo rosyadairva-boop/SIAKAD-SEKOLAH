@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use App\Services\StudentClassHistoryService;
+use App\Models\StudentClassHistory;
 
 class StudentController extends Controller
 {
@@ -40,8 +42,10 @@ class StudentController extends Controller
     }
 
     // 3. MENAMBAH DATA SISWA
-    public function store(Request $request)
-    {
+    public function store(
+        Request $request,
+        StudentClassHistoryService $historyService
+    ) {
         $validated = $request->validate([
             'nis' => 'required|string|max:30|unique:students,nis',
             'name' => 'required|string|max:100',
@@ -52,10 +56,14 @@ class StudentController extends Controller
             'status' => 'required|in:aktif,berhenti,alumni',
         ]);
 
-        Student::create($validated);
+        DB::transaction(function () use ($validated, $historyService) {
+            $student = Student::create($validated);
+
+            $historyService->createInitialHistory($student);
+        });
 
         return redirect()->route('admin.students.index')
-            ->with('success', 'Data murid berhasil ditambahkan.');
+            ->with('success', 'Data siswa berhasil ditambahkan.');
     }
 
     // 4. DETAIL SISWA
@@ -63,7 +71,11 @@ class StudentController extends Controller
     {
         $student->load([
             'schoolClass',
-            'classHistories.schoolClass',
+            'classHistories' => function ($query) {
+                $query->with('schoolClass')
+                    ->orderByDesc('started_at')
+                    ->orderByDesc('id');
+            },
             'semesterGrades' => function ($query) {
                 $query->whereHas('finalization', function ($finalization) {
                     $finalization->where('status', 'finalized');
@@ -80,6 +92,54 @@ class StudentController extends Controller
         return view('admin.students.show', compact('student'));
     }
 
+    // MEMPERBARUI TANGGAL RIWAYAT KELAS SISWA
+    public function updateHistoryDates(
+        Request $request,
+        Student $student,
+        StudentClassHistory $history
+    ) {
+        // Pastikan riwayat tersebut benar-benar milik siswa ini.
+        abort_unless(
+            (int) $history->student_id === (int) $student->id,
+            404
+        );
+
+        $validated = $request->validate([
+            'started_at' => [
+                'nullable',
+                'date',
+            ],
+            'ended_at' => [
+                'nullable',
+                'date',
+                'after_or_equal:started_at',
+            ],
+        ], [
+            'started_at.date' => 'Tanggal mulai tidak valid.',
+            'ended_at.date' => 'Tanggal selesai tidak valid.',
+            'ended_at.after_or_equal' => 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
+        ]);
+
+        // Riwayat yang masih berlangsung tidak boleh memiliki tanggal selesai.
+        if (
+            $history->status === 'berlangsung' &&
+            !empty($validated['ended_at'])
+        ) {
+            throw ValidationException::withMessages([
+                'ended_at' => 'Riwayat yang masih berlangsung belum boleh memiliki tanggal selesai.',
+            ]);
+        }
+
+        $history->update([
+            'started_at' => $validated['started_at'] ?? null,
+            'ended_at' => $validated['ended_at'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('admin.students.show', $student)
+            ->with('success', 'Tanggal riwayat kelas berhasil diperbarui.');
+    }
+
     // 5. FORM EDIT SISWA
     public function edit(Student $student)
     {
@@ -89,8 +149,11 @@ class StudentController extends Controller
     }
 
     // 6. UPDATE DATA SISWA
-    public function update(Request $request, Student $student)
-    {
+    public function update(
+        Request $request,
+        Student $student,
+        StudentClassHistoryService $historyService
+    ) {
         $validated = $request->validate([
             'nis' => [
                 'required',
@@ -106,19 +169,82 @@ class StudentController extends Controller
             'status' => 'required|in:aktif,berhenti,alumni',
         ]);
 
-        $student->update($validated);
+        $destinationId = (int) $validated['class_id'];
+        $currentClassId = (int) $student->class_id;
+
+        if (
+            $destinationId !== $currentClassId &&
+            (
+                $student->status !== 'aktif' ||
+                $validated['status'] !== 'aktif'
+            )
+        ) {
+            throw ValidationException::withMessages([
+                'class_id' => 'Perpindahan kelas hanya diperbolehkan untuk siswa yang berstatus aktif.',
+            ]);
+        }
+
+        DB::transaction(function () use (
+            $validated,
+            $student,
+            $historyService,
+            $destinationId,
+            $currentClassId
+        ) {
+            if ($destinationId !== $currentClassId) {
+                $destination = SchoolClass::findOrFail($destinationId);
+
+                $historyService->moveStudent($student, $destination);
+            }
+
+            $historyService->synchronizeStatus(
+                $student,
+                $validated['status']
+            );
+
+            $student->update($validated);
+        });
 
         return redirect()->route('admin.students.index')
-            ->with('success', 'Data murid berhasil diperbarui.');
+            ->with('success', 'Data siswa berhasil diperbarui.');
     }
 
-    // 7. HAPUS DATA SISWA
+    // 7. MENONAKTIFKAN DATA SISWA (SOFT DELETE)
     public function destroy(Student $student)
     {
-        $student->delete();
+        try {
+            // Menonaktifkan siswa tanpa menghapus data secara permanen.
+            // Riwayat kelas dan nilai akademik tetap tersimpan.
+            $student->delete();
 
-        return redirect()->route('admin.students.index')
-            ->with('success', 'Data murid berhasil dihapus.');
+            // Respons JSON untuk proses AJAX
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Data siswa berhasil dinonaktifkan!',
+                ]);
+            }
+
+            // Respons biasa jika bukan AJAX
+            return redirect()->route('admin.students.index')
+                ->with('success', 'Data siswa berhasil dinonaktifkan.');
+
+        } catch (\Throwable $e) {
+
+            // Catat kesalahan untuk pemeriksaan
+            report($e);
+
+            // Respons JSON jika proses melalui AJAX
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Data siswa gagal dinonaktifkan.',
+                ], 500);
+            }
+
+            return redirect()->back()
+                ->with('error', 'Data siswa gagal dinonaktifkan.');
+        }
     }
 
     // 8. DOWNLOAD TEMPLATE IMPORT
@@ -162,7 +288,8 @@ class StudentController extends Controller
 
             [$imported, $skipped] = $this->saveRows(
                 $rows,
-                (int) $validated['class_id']
+                (int) $validated['class_id'],
+                app(StudentClassHistoryService::class)
             );
 
             return redirect()->route('admin.students.index')
@@ -339,15 +466,25 @@ class StudentController extends Controller
     }
 
     // 11. MENYIMPAN DATA HASIL IMPORT
-    private function saveRows(array $rows, int $classId): array
-    {
+    private function saveRows(
+        array $rows,
+        int $classId,
+        StudentClassHistoryService $historyService
+    ): array {
         $imported = 0;
         $skipped = 0;
 
-        // Melewati baris judul
         array_shift($rows);
 
-        DB::transaction(function () use ($rows, $classId, &$imported, &$skipped) {
+        DB::transaction(function () use (
+            $rows,
+            $classId,
+            $historyService,
+            &$imported,
+            &$skipped
+        ) {
+            $destination = SchoolClass::findOrFail($classId);
+
             foreach ($rows as $row) {
                 $row = array_map(
                     fn ($value) => trim((string) $value),
@@ -389,20 +526,41 @@ class StudentController extends Controller
                 }
 
                 $student = Student::firstOrNew(['nis' => $nis]);
+                $isNew = !$student->exists;
+
+                if (
+                    !$isNew &&
+                    (int) $student->class_id !== (int) $destination->id
+                ) {
+                    if ($student->status !== 'aktif') {
+                        $skipped++;
+                        continue;
+                    }
+
+                    $historyService->moveStudent($student, $destination);
+
+                    $student->refresh();
+                }
 
                 $student->fill([
                     'name' => $nama,
                     'gender' => $gender,
                     'birth_date' => $birthDate,
                     'address' => $address !== '' ? $address : null,
-                    'class_id' => $classId,
+                    'class_id' => $destination->id,
                 ]);
 
-                if (!$student->exists) {
+                if ($isNew) {
                     $student->status = 'aktif';
                 }
 
                 $student->save();
+
+                if ($isNew || (
+                    (int) $student->class_id === (int) $destination->id
+                )) {
+                    $historyService->createInitialHistory($student);
+                }
 
                 $imported++;
             }

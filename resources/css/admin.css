@@ -512,3 +512,17 @@
     align-items: stretch;
   }
 }
+
+/* Perbaikan ukuran ikon kalender pada header */
+.app-date-icon {
+    width: 18px !important;
+    height: 18px !important;
+    flex-shrink: 0;
+    display: inline-block;
+}
+
+.app-date {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
