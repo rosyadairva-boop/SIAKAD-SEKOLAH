@@ -12,6 +12,7 @@ class StudentClassHistoryService
 {
     /**
      * Membuat riwayat kelas awal siswa.
+     * Tanggal akademik ditentukan oleh Admin.
      */
     public function createInitialHistory(Student $student): void
     {
@@ -55,16 +56,15 @@ class StudentClassHistoryService
                 'grade_level' => strtoupper(trim($class->grade)),
                 'academic_year' => $class->academic_year,
                 'status' => $historyStatus,
-                'started_at' => now()->toDateString(),
-                'ended_at' => $historyStatus === 'berlangsung'
-                    ? null
-                    : now()->toDateString(),
+                'started_at' => null,
+                'ended_at' => null,
             ]);
         });
     }
 
     /**
-     * Memindahkan siswa aktif ke kelas lain sekaligus mencatat riwayat.
+     * Memindahkan siswa aktif ke kelas lain.
+     * Tanggal riwayat ditentukan oleh Admin.
      */
     public function moveStudent(
         Student $student,
@@ -115,9 +115,10 @@ class StudentClassHistoryService
                 ]);
             }
 
+            // Hanya status yang diubah.
+            // ended_at akan diisi oleh Admin.
             $currentHistory->update([
                 'status' => 'selesai',
-                'ended_at' => now()->toDateString(),
             ]);
 
             StudentClassHistory::create([
@@ -126,7 +127,7 @@ class StudentClassHistoryService
                 'grade_level' => strtoupper(trim($destination->grade)),
                 'academic_year' => $destination->academic_year,
                 'status' => 'berlangsung',
-                'started_at' => now()->toDateString(),
+                'started_at' => null,
                 'ended_at' => null,
             ]);
 
@@ -136,8 +137,14 @@ class StudentClassHistoryService
         });
     }
 
-    public function synchronizeStatus(Student $student, string $newStatus): void
-    {
+    /**
+     * Menyinkronkan status siswa dengan riwayat kelas.
+     * Tanggal selesai ditentukan oleh Admin.
+     */
+    public function synchronizeStatus(
+        Student $student,
+        string $newStatus
+    ): void {
         DB::transaction(function () use ($student, $newStatus) {
             $student = Student::whereKey($student->id)
                 ->lockForUpdate()
@@ -147,16 +154,12 @@ class StudentClassHistoryService
                 return;
             }
 
-            // Siswa yang sudah berhenti atau alumni tidak dapat
-            // diaktifkan kembali melalui form edit biasa.
             if ($student->status !== 'aktif' && $newStatus === 'aktif') {
                 throw ValidationException::withMessages([
                     'status' => 'Siswa yang sudah berhenti atau alumni memerlukan proses pendaftaran kembali.',
                 ]);
             }
 
-            // Perubahan status antara berhenti dan alumni
-            // tidak dilakukan melalui form edit biasa.
             if ($student->status !== 'aktif') {
                 throw ValidationException::withMessages([
                     'status' => 'Status siswa yang sudah tidak aktif tidak dapat diubah melalui form edit.',
@@ -182,7 +185,6 @@ class StudentClassHistoryService
                 'status' => $newStatus === 'berhenti'
                     ? 'berhenti'
                     : 'selesai',
-                'ended_at' => now()->toDateString(),
             ]);
         });
     }

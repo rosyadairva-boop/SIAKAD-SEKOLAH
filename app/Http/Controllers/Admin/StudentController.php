@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use App\Services\StudentClassHistoryService;
+use App\Models\StudentClassHistory;
 
 class StudentController extends Controller
 {
@@ -89,6 +90,54 @@ class StudentController extends Controller
         ]);
 
         return view('admin.students.show', compact('student'));
+    }
+
+    // MEMPERBARUI TANGGAL RIWAYAT KELAS SISWA
+    public function updateHistoryDates(
+        Request $request,
+        Student $student,
+        StudentClassHistory $history
+    ) {
+        // Pastikan riwayat tersebut benar-benar milik siswa ini.
+        abort_unless(
+            (int) $history->student_id === (int) $student->id,
+            404
+        );
+
+        $validated = $request->validate([
+            'started_at' => [
+                'nullable',
+                'date',
+            ],
+            'ended_at' => [
+                'nullable',
+                'date',
+                'after_or_equal:started_at',
+            ],
+        ], [
+            'started_at.date' => 'Tanggal mulai tidak valid.',
+            'ended_at.date' => 'Tanggal selesai tidak valid.',
+            'ended_at.after_or_equal' => 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
+        ]);
+
+        // Riwayat yang masih berlangsung tidak boleh memiliki tanggal selesai.
+        if (
+            $history->status === 'berlangsung' &&
+            !empty($validated['ended_at'])
+        ) {
+            throw ValidationException::withMessages([
+                'ended_at' => 'Riwayat yang masih berlangsung belum boleh memiliki tanggal selesai.',
+            ]);
+        }
+
+        $history->update([
+            'started_at' => $validated['started_at'] ?? null,
+            'ended_at' => $validated['ended_at'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('admin.students.show', $student)
+            ->with('success', 'Tanggal riwayat kelas berhasil diperbarui.');
     }
 
     // 5. FORM EDIT SISWA

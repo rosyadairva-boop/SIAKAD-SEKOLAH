@@ -108,6 +108,12 @@ Route::middleware('auth')->group(function () {
             // Manajemen Siswa
             Route::resource('students', StudentController::class);
 
+            // Update tanggal riwayat kelas siswa
+            Route::put(
+                'students/{student}/histories/{history}/dates',
+                [StudentController::class, 'updateHistoryDates']
+            )->name('students.histories.dates.update');
+            
             // Pengaturan Kepala Sekolah dan Wali Kelas
             Route::get(
                 'school-settings',
