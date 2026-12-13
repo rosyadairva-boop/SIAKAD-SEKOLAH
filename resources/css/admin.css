@@ -1,0 +1,303 @@
+
+:root {
+    --sidebar-w: 256px;
+    --header-h: 72px;
+    --sidebar-bg: #0e203d;
+    --sidebar-active: #243654;
+    --sidebar-text: #cbd5e1;
+    --sidebar-muted: #94a3b8;
+    --sidebar-border: rgba(255, 255, 255, 0.08);
+    --page-bg: #f4f7fc;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* BODY */
+
+.app-body {
+    background-color: var(--page-bg);
+}
+
+/* WRAPPER */
+
+.app-wrapper {
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.app-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sidebar-w);
+    background: var(--sidebar-bg);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    z-index: 40;
+    transform: translateX(0);
+    transition: transform .25s cubic-bezier(.4, 0, .2, 1);
+    box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.25);
+}
+
+@media (min-width: 1024px) {
+    .app-sidebar {
+        box-shadow: none;
+    }
+}
+
+/* OVERLAY MOBILE */
+
+.app-sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(2, 6, 23, 0.6);
+    backdrop-filter: blur(1px);
+}
+
+/* KONTEN */
+
+.app-content {
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: margin-left .25s cubic-bezier(.4, 0, .2, 1);
+}
+
+.sidebar-closed .app-sidebar {
+    transform: translateX(-100%);
+}
+
+.sidebar-closed .app-content {
+    margin-left: 0;
+}
+
+/* HEADER */
+
+.app-header {
+    min-height: var(--header-h);
+    height: var(--header-h);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 32px;
+}
+
+.app-header-left,
+.app-header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.app-header-left {
+    min-width: 0;
+}
+
+.app-header-right {
+    flex-shrink: 0;
+}
+
+/* TOMBOL MENU */
+
+.app-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    margin-left: -8px;
+    border: 0;
+    border-radius: 8px;
+    color: #475569;
+    background: transparent;
+    cursor: pointer;
+}
+
+.app-menu-toggle:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.app-menu-toggle:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+.app-menu-icon {
+    width: 24px;
+    height: 24px;
+}
+
+/* JUDUL */
+
+.app-page-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* TANGGAL */
+
+.app-date {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.app-date-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* INFORMASI PENGGUNA */
+
+.app-user-info {
+    text-align: right;
+    line-height: 1.3;
+}
+
+.app-user-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.app-user-role {
+    margin-top: 2px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* FOTO PROFIL */
+
+.app-profile-avatar {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.app-profile-avatar:hover {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+/* AREA HALAMAN */
+
+.app-main {
+    flex: 1;
+    padding: 24px;
+}
+
+/* HALAMAN GUEST */
+
+.app-guest-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-guest-header {
+    padding: 0 32px;
+}
+
+.app-guest-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.app-guest-logo {
+    width: 32px;
+    height: 32px;
+}
+
+.app-login-button {
+    padding: 9px 16px;
+    border-radius: 8px;
+    background: #0e203d;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.app-login-button:hover {
+    background: #243654;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1023px) {
+    .app-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .app-content {
+        margin-left: 0 !important;
+    }
+
+    .is-mobile-open .app-sidebar {
+        transform: translateX(0);
+    }
+}
+
+@media (max-width: 767px) {
+    .app-header {
+        padding: 0 16px;
+    }
+
+    .app-header-right {
+        gap: 10px;
+    }
+
+    .app-date {
+        display: none;
+    }
+
+    .app-user-info {
+        display: none;
+    }
+
+    .app-main {
+        padding: 16px;
+    }
+
+    .app-page-title {
+        font-size: 18px;
+    }
+}
