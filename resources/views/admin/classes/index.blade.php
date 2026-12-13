@@ -58,10 +58,6 @@
                     </form>
 
                     <div class="flex items-center gap-3">
-                        <a href="{{ route('dashboard') }}"
-                           class="rounded-lg bg-slate-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-600 transition">
-                            Kembali
-                        </a>
                         <a href="{{ route('admin.classes.create') }}"
                            class="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800 transition">
                             + Tambah Kelas

@@ -88,10 +88,10 @@
 
 <div class="space-y-5">
 
-    {{-- BANNER SAMBUTAN (Mengikuti gaya banner guru) --}}
+    {{-- BANNER SAMBUTAN --}}
     <section
         class="relative min-h-[280px] rounded-2xl overflow-hidden bg-[#0f2447] shadow-md"
-        style="background-image: linear-gradient(90deg, rgba(10,28,58,0.95) 0%, rgba(10,28,58,0.72) 32%, rgba(10,28,58,0.15) 62%, rgba(10,28,58,0) 100%), url('{{ asset('images/foto_guru.jpeg') }}'); background-size: cover; background-position: center 35%;"
+    
     >
         <div class="relative z-10 min-h-[280px] flex flex-col justify-between gap-4 p-7 md:p-10 md:flex-row md:items-center">
             <div class="max-w-lg text-white">
@@ -103,12 +103,6 @@
                     <span class="text-3xl md:text-4xl font-bold leading-tight">
                         {{ auth()->user()->name }}!
                     </span>
-
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/20 border border-white/20 px-3 py-1 text-xs font-semibold">
-                        <span class="w-2 h-2 rounded-full bg-amber-300" aria-hidden="true"></span>
-                        Administrator
-                    </span>
-                </div>
 
                 <p class="mt-3 text-sm text-blue-100">
                     Ringkasan data akademik dan administrasi sekolah hari ini.
