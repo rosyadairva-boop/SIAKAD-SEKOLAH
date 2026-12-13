@@ -120,6 +120,22 @@ Route::middleware('auth')->group(function () {
             Route::get('students/alumni/{year}', [StudentController::class, 'alumniByYear'])
                 ->name('students.alumni.year');
 
+            // Perubahan Status Siswa Massal
+            Route::patch(
+                'students/bulk-status',
+                [StudentController::class, 'bulkUpdateStatus']
+            )->name('students.bulk-status');
+            
+            // Reaktivasi Siswa
+            Route::patch(
+                'students/{student}/reactivate',
+                [StudentController::class, 'reactivate']
+            )->name('students.reactivate');    
+
+            // Halaman Siswa Berhenti
+            Route::get('students/stopped', [StudentController::class, 'stoppedIndex'])
+                ->name('students.stopped');
+
             // Resource siswa harus tetap setelah rute khusus
             Route::resource('students', StudentController::class);
 

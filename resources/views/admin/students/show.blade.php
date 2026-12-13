@@ -400,6 +400,65 @@
                 </div>
             </div>
 
+
+            {{-- AKTIFKAN KEMBALI SISWA --}}
+            @if($student->status === 'berhenti')
+                <div class="section-card">
+                    <h2 class="section-title">Aktifkan Kembali Siswa</h2>
+
+                    <p class="section-description">
+                        Siswa ini berstatus berhenti. Admin dapat mendaftarkan
+                        kembali siswa dengan memilih kelas dan tahun ajaran tujuan.
+                        Riwayat kelas sebelumnya tetap tersimpan.
+                    </p>
+
+                    <form
+                        action="{{ route('admin.students.reactivate', $student->id) }}"
+                        method="POST"
+                        onsubmit="return confirm('Yakin ingin mengaktifkan kembali siswa ini?')"
+                    >
+                        @csrf
+                        @method('PATCH')
+
+                        <div class="history-date-field">
+                            <label for="class_id">Kelas Tujuan</label>
+
+                            <select
+                                name="class_id"
+                                id="class_id"
+                                required
+                                style="width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 7px;"
+                            >
+                                <option value="">-- Pilih Kelas Tujuan --</option>
+
+                                @foreach($classes as $class)
+                                    <option
+                                        value="{{ $class->id }}"
+                                        {{ old('class_id') == $class->id ? 'selected' : '' }}
+                                    >
+                                        {{ $class->grade }} - {{ $class->class_name }}
+                                        ({{ $class->academic_year }})
+                                    </option>
+                                @endforeach
+                            </select>
+
+                            @error('class_id')
+                                <p class="history-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="history-save-btn"
+                            style="background: #15803d;"
+                        >
+                            Aktifkan Kembali
+                        </button>
+                    </form>
+                </div>
+            @endif
+
+
             {{-- RIWAYAT KELAS --}}
             <div class="section-card">
                 <h2 class="section-title">Riwayat Kelas</h2>

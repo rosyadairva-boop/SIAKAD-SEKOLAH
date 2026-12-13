@@ -148,6 +148,25 @@ class StudentController extends Controller
         return view('admin.students.alumni-year', compact('students', 'year'));
     }
 
+
+        // DAFTAR SISWA BERSTATUS BERHENTI
+    public function stoppedIndex(Request $request)
+    {
+        $students = Student::with('schoolClass')
+            ->where('status', 'berhenti')
+            ->when($request->search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nis', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.students.stopped', compact('students'));
+    }
+
     // 2. FORM TAMBAH SISWA
     public function create()
     {
@@ -204,7 +223,12 @@ class StudentController extends Controller
             },
         ]);
 
-        return view('admin.students.show', compact('student'));
+        $classes = SchoolClass::orderBy('academic_year')
+            ->orderBy('grade')
+            ->orderBy('class_name')
+            ->get();
+
+        return view('admin.students.show', compact('student', 'classes'));
     }
 
     // MEMPERBARUI TANGGAL RIWAYAT KELAS SISWA
@@ -322,6 +346,106 @@ class StudentController extends Controller
 
         return redirect()->route('admin.students.index')
             ->with('success', 'Data siswa berhasil diperbarui.');
+    }
+
+    /**
+     * Mengubah status satu atau beberapa siswa sekaligus.
+     */
+    public function bulkUpdateStatus(
+        Request $request,
+        StudentClassHistoryService $historyService
+    ) {
+        $validated = $request->validate([
+            'student_ids' => ['required', 'array', 'min:1'],
+            'student_ids.*' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:students,id',
+            ],
+            'status' => ['required', 'in:aktif,berhenti,alumni'],
+        ], [
+            'student_ids.required' => 'Pilih minimal satu siswa.',
+            'student_ids.min' => 'Pilih minimal satu siswa.',
+            'status.required' => 'Pilih status tujuan.',
+        ]);
+
+        $updated = 0;
+        $unchanged = 0;
+
+        DB::transaction(function () use (
+            $validated,
+            $historyService,
+            &$updated,
+            &$unchanged
+        ) {
+            $students = Student::whereIn('id', $validated['student_ids'])
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            if ($students->count() !== count($validated['student_ids'])) {
+                throw ValidationException::withMessages([
+                    'student_ids' => 'Sebagian data siswa tidak ditemukan.',
+                ]);
+            }
+
+            foreach ($students as $student) {
+                if ($student->status === $validated['status']) {
+                    $unchanged++;
+                    continue;
+                }
+
+                $historyService->synchronizeStatus(
+                    $student,
+                    $validated['status']
+                );
+
+                $student->update([
+                    'status' => $validated['status'],
+                ]);
+
+                $updated++;
+            }
+        });
+
+        return back()->with(
+            'success',
+            "Perubahan status selesai. {$updated} siswa diperbarui dan {$unchanged} siswa tidak berubah."
+        );
+    }
+
+    /**
+     * Mengaktifkan kembali siswa yang sebelumnya berhenti.
+     */
+    public function reactivate(
+        Request $request,
+        Student $student,
+        StudentClassHistoryService $historyService
+    ) {
+        $validated = $request->validate([
+            'class_id' => [
+                'required',
+                'integer',
+                'exists:classes,id',
+            ],
+        ], [
+            'class_id.required' => 'Pilih kelas tujuan terlebih dahulu.',
+            'class_id.exists' => 'Kelas tujuan tidak ditemukan.',
+        ]);
+
+        $destination = SchoolClass::findOrFail(
+            $validated['class_id']
+        );
+
+        $historyService->reactivateStudent(
+            $student,
+            $destination
+        );
+
+        return redirect()
+            ->route('admin.students.show', $student->id)
+            ->with('success', 'Siswa berhasil diaktifkan kembali.');
     }
 
     // 7. MENONAKTIFKAN DATA SISWA (SOFT DELETE)

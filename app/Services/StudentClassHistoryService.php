@@ -138,6 +138,73 @@ class StudentClassHistoryService
     }
 
     /**
+     * Mengaktifkan kembali siswa yang sebelumnya berhenti.
+     * Riwayat kelas lama tetap dipertahankan.
+     */
+    public function reactivateStudent(
+        Student $student,
+        SchoolClass $destination
+    ): void {
+        DB::transaction(function () use ($student, $destination) {
+            $student = Student::whereKey($student->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $destination = SchoolClass::whereKey($destination->id)
+                ->firstOrFail();
+
+            if ($student->status !== 'berhenti') {
+                throw ValidationException::withMessages([
+                    'status' => 'Hanya siswa berstatus berhenti yang dapat diaktifkan kembali melalui proses ini.',
+                ]);
+            }
+
+            $activeHistory = StudentClassHistory::where(
+                'student_id',
+                $student->id
+            )
+                ->where('status', 'berlangsung')
+                ->lockForUpdate()
+                ->exists();
+
+            if ($activeHistory) {
+                throw ValidationException::withMessages([
+                    'class_id' => 'Siswa masih memiliki riwayat kelas yang berlangsung.',
+                ]);
+            }
+
+            $existingHistory = StudentClassHistory::where(
+                'student_id',
+                $student->id
+            )
+                ->where('class_id', $destination->id)
+                ->where('academic_year', $destination->academic_year)
+                ->exists();
+
+            if ($existingHistory) {
+                throw ValidationException::withMessages([
+                    'class_id' => 'Riwayat siswa pada kelas dan tahun ajaran tujuan sudah tersedia.',
+                ]);
+            }
+
+            StudentClassHistory::create([
+                'student_id' => $student->id,
+                'class_id' => $destination->id,
+                'grade_level' => strtoupper(trim($destination->grade)),
+                'academic_year' => $destination->academic_year,
+                'status' => 'berlangsung',
+                'started_at' => null,
+                'ended_at' => null,
+            ]);
+
+            $student->update([
+                'class_id' => $destination->id,
+                'status' => 'aktif',
+            ]);
+        });
+    }
+
+    /**
      * Menyinkronkan status siswa dengan riwayat kelas.
      * Tanggal selesai ditentukan oleh Admin.
      */

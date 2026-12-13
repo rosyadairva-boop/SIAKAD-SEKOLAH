@@ -31,7 +31,7 @@
                     </div>
                 @endif
 
-                <div class="mt-8 grid gap-6 md:grid-cols-2">
+                <div class="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
 
                     {{-- SISWA AKTIF --}}
                     <a href="{{ route('admin.students.active') }}"
@@ -87,6 +87,35 @@
 
                         <span class="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#1f3057]">
                             Buka Data Alumni
+                            <span aria-hidden="true">→</span>
+                        </span>
+                    </a>
+
+                    {{-- SISWA BERHENTI --}}
+                    <a href="{{ route('admin.students.stopped') }}"
+                        class="group rounded-2xl border-2 border-amber-200 bg-amber-50/50 p-7 transition hover:border-amber-400 hover:bg-amber-50">
+
+                        <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-amber-600 text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="h-7 w-7" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 9v4m0 4h.01M10.3 3.86L1.82 18a2 2 0 001.7 3h16.96a2 2 0 001.7-3L13.7 3.86a2 2 0 00-3.4 0z"/>
+                            </svg>
+                        </div>
+
+                        <h3 class="mt-5 text-xl font-bold text-[#1f3057]">
+                            Siswa Berhenti
+                        </h3>
+
+                        <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                            Lihat data siswa yang berstatus berhenti dan kelola proses
+                            pengaktifan kembali beserta riwayat kelasnya.
+                        </p>
+
+                        <span class="mt-6 inline-flex items-center gap-2 text-sm font-bold text-amber-700">
+                            Buka Data Siswa Berhenti
                             <span aria-hidden="true">→</span>
                         </span>
                     </a>

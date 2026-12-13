@@ -52,10 +52,45 @@
                     @endif
                 </form>
 
+                <form id="bulkStatusForm"
+                    action="{{ route('admin.students.bulk-status') }}"
+                    method="POST"
+                    class="mt-6 rounded-xl border border-blue-200 bg-blue-50 p-5"
+                    onsubmit="return confirm('Yakin ingin mengubah status siswa yang dipilih?')">
+                    @csrf
+                    @method('PATCH')
+
+                    <div class="flex flex-wrap items-end gap-4">
+                        <div class="flex-1">
+                            <label class="mb-2 block text-sm font-bold text-slate-700">
+                                Status Baru
+                            </label>
+
+                            <select name="status"
+                                    required
+                                    class="w-full rounded-lg border-slate-300 text-sm">
+                                <option value="">-- Pilih Status --</option>
+                                <option value="berhenti">Berhenti</option>
+                                <option value="alumni">Alumni</option>
+                            </select>
+                        </div>
+
+                        <button type="submit"
+                                class="rounded-lg bg-[#234a7d] px-6 py-3 text-sm font-bold text-white hover:bg-[#1c3c66]">
+                            Terapkan Perubahan
+                        </button>
+                    </div>
+
+                    <p class="mt-3 text-sm text-slate-600">
+                        Pilih satu atau beberapa siswa melalui checkbox pada tabel.
+                    </p>
+                </form>
+
                 <div class="mt-6 overflow-x-auto rounded-xl border border-slate-200">
                     <table class="min-w-full text-sm">
                         <thead class="bg-[#1f3258] text-white">
                             <tr>
+                                <th class="px-5 py-4 text-center"><input type="checkbox" id="selectAllStudents" class="rounded border-slate-300"></th>
                                 <th class="px-5 py-4 text-left">No</th>
                                 <th class="px-5 py-4 text-left">NIS</th>
                                 <th class="px-5 py-4 text-left">Nama Siswa</th>
@@ -68,6 +103,13 @@
                         <tbody class="divide-y divide-slate-200">
                             @forelse ($students as $student)
                                 <tr class="hover:bg-slate-50">
+                                    <td class="px-5 py-4 text-center">
+                                        <input type="checkbox"
+                                            name="student_ids[]"
+                                            value="{{ $student->id }}"
+                                            form="bulkStatusForm"
+                                            class="student-checkbox rounded border-slate-300">
+                                    </td>
                                     <td class="px-5 py-4 text-slate-600">
                                         {{ $students->firstItem() + $loop->index }}
                                     </td>
@@ -114,4 +156,33 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const selectAll = document.getElementById('selectAllStudents');
+            const checkboxes = document.querySelectorAll('.student-checkbox');
+
+            selectAll?.addEventListener('change', function () {
+                checkboxes.forEach(function (checkbox) {
+                    checkbox.checked = selectAll.checked;
+                });
+            });
+
+            checkboxes.forEach(function (checkbox) {
+                checkbox.addEventListener('change', function () {
+                    selectAll.checked = [...checkboxes].every(
+                        item => item.checked
+                    );
+                });
+            });
+
+            document.getElementById('bulkStatusForm')
+                ?.addEventListener('submit', function (event) {
+                    if (![...checkboxes].some(item => item.checked)) {
+                        event.preventDefault();
+                        alert('Pilih minimal satu siswa terlebih dahulu.');
+                    }
+                });
+        });
+    </script>
 </x-app-layout>
