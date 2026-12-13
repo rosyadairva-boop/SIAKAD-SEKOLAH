@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 
+use App\Http\Controllers\Admin\StudentReportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\KeluhanController; 
 use App\Http\Controllers\Admin\GuruController;
@@ -93,6 +94,12 @@ Route::middleware('auth')->group(function () {
             Route::get('students/export', [StudentController::class, 'export'])->name('students.export');
             Route::post('students/import', [StudentController::class, 'import'])->name('students.import');
             Route::get('students/template', [StudentController::class, 'downloadTemplate'])->name('students.template');
+
+            // Download Rapor PDF
+            Route::get(
+                'students/{student}/report',
+                [StudentReportController::class, 'download']
+            )->name('students.report.download');
 
             // Manajemen Siswa
             Route::resource('students', StudentController::class);

@@ -386,6 +386,33 @@
                                 {{ $finalization?->schoolClass?->grade ?? '' }}
                                 {{ $finalization?->schoolClass?->class_name ?? '-' }}
                             </p>
+
+                            <form method="GET"
+                                action="{{ route('admin.students.report.download', $student->id) }}"
+                                style="margin-top: 12px;">
+
+                                <input type="hidden"
+                                    name="semester"
+                                    value="{{ $finalization?->semester }}">
+
+                                <input type="hidden"
+                                    name="academic_year"
+                                    value="{{ $finalization?->academic_year }}">
+
+                                <button type="submit"
+                                        style="
+                                            background: #263b60;
+                                            color: white;
+                                            padding: 9px 16px;
+                                            border: none;
+                                            border-radius: 6px;
+                                            font-size: 13px;
+                                            font-weight: 600;
+                                            cursor: pointer;
+                                        ">
+                                    Unduh Rapor PDF
+                                </button>
+                            </form>
                         </div>
 
                         <div class="semester-content">
