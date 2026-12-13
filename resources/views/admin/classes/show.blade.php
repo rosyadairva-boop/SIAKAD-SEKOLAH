@@ -153,7 +153,7 @@
             display: flex;
             justify-content: flex-end;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             margin-top: 30px;
             padding-top: 20px;
             border-top: 1px solid #e5e7eb;
@@ -162,10 +162,10 @@
         .detail-btn {
             display: inline-block;
             padding: 11px 20px;
-            border-radius: 6px;
+            border-radius: 7px;
             text-decoration: none;
             color: white;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: bold;
             border: none;
             cursor: pointer;
@@ -173,19 +173,31 @@
         }
 
         .btn-back {
-            background: #64748b;
+            background: #6b7280;
+            color: white;
+            margin-right: auto;
         }
 
         .btn-back:hover {
-            background: #475569;
+            background: #4b5563;
+        }
+
+        .btn-edit {
+            background: #facc15;
+            color: #713f12;
+        }
+
+        .btn-edit:hover {
+            background: #eab308;
         }
 
         .btn-delete {
-            background: #dc2626;
+            background: #ef4444;
+            color: white;
         }
 
         .btn-delete:hover {
-            background: #b91c1c;
+            background: #dc2626;
         }
 
         @media (max-width: 650px) {
@@ -213,8 +225,12 @@
             }
 
             .detail-actions {
-                flex-direction: column;
+                flex-direction: column-reverse;
                 align-items: stretch;
+            }
+
+            .btn-back {
+                margin-right: 0;
             }
 
             .detail-actions form {
@@ -311,27 +327,28 @@
                 </span>
 
                 <span class="schedule-value">
-                    {{ $schoolClass->schedules->count() }} Jadwal
+                    {{ $schoolClass->schedules->count() ?? 0 }} Jadwal
                 </span>
             </div>
 
             <div class="detail-actions">
-                <a href="{{ route('admin.classes.index') }}"
-                   class="detail-btn btn-back">
-                    Kembali ke Data Kelas
+                <a href="{{ route('admin.classes.index') }}" class="detail-btn btn-back">
+                    Kembali
                 </a>
 
-                @if (\Illuminate\Support\Facades\Route::has('admin.classes.destroy'))
-                    <form method="POST"
-                          action="{{ route('admin.classes.destroy', $schoolClass->id) }}"
-                          onsubmit="return confirm('Yakin ingin menghapus data kelas ini? Tindakan ini tidak bisa dibatalkan.');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="detail-btn btn-delete">
-                            Hapus
-                        </button>
-                    </form>
+                @if (Route::has('admin.classes.edit'))
+                    <a href="{{ route('admin.classes.edit', $schoolClass->id) }}" class="detail-btn btn-edit">
+                        Edit Kelas
+                    </a>
                 @endif
+
+                <form action="{{ route('admin.classes.destroy', $schoolClass->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data kelas ini?');" style="margin: 0;">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="detail-btn btn-delete">
+                        Hapus Kelas
+                    </button>
+                </form>
             </div>
 
         </div>
