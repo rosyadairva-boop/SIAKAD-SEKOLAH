@@ -53,42 +53,37 @@
         ],
     ];
 
-    $tindakLanjut = [
-        [
-            'title'       => 'Data Guru',
-            'desc'        => 'Kelola akun dan data guru',
-            'route'       => 'admin.guru.index',
-            'badgeText'   => 'Utama',
-            'badgeClass'  => 'bg-red-50 text-red-700',
-            'dotClass'    => 'bg-red-500',
-            'icon'        => 'M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z',
-        ],
-        [
-            'title'       => 'Data Siswa',
-            'desc'        => 'Periksa identitas dan rombel siswa',
-            'route'       => 'admin.students.index',
-            'badgeText'   => 'Aktif',
-            'badgeClass'  => 'bg-green-50 text-green-700',
-            'dotClass'    => 'bg-green-500',
-            'icon'        => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
-        ],
-        [
-            'title'       => 'Data Kelas & Mapel',
-            'desc'        => 'Atur rombongan belajar dan mata pelajaran',
-            'route'       => 'admin.classes.index',
-            'badgeText'   => 'Pengaturan',
-            'badgeClass'  => 'bg-slate-100 text-slate-600',
-            'dotClass'    => null,
-            'icon'        => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
-        ],
-    ];
-
+        // ---- Bantuan untuk kotak Keluhan & Permintaan ----
     $jumlahKeluhan = !empty($keluhans) ? count($keluhans) : 0;
+
+    // Route "Tandai Selesai" (dibuat di langkah berikutnya). Kalau belum ada, tombolnya nonaktif.
+    $linkSelesai = fn ($id) => \Illuminate\Support\Facades\Route::has('admin.keluhan.selesai')
+        ? route('admin.keluhan.selesai', $id)
+        : null;
+
+    // Ubah nomor HP (08xxx / +62xxx / 62xxx) ke format WhatsApp (62xxx). Kalau kontak bukan nomor HP, hasilnya null.
+    $nomorWa = function ($kontak) {
+        $kontak = (string) $kontak;
+        $angka  = preg_replace('/\D+/', '', $kontak);
+
+        if (strlen($angka) < 9 || preg_match('/[A-Za-z@]/', $kontak)) {
+            return null;
+        }
+        if (str_starts_with($angka, '0'))  return '62' . substr($angka, 1);
+        if (str_starts_with($angka, '62')) return $angka;
+        if (str_starts_with($angka, '8'))  return '62' . $angka;
+
+        return $angka;
+    };
 @endphp
+
+@if (session('success'))
+    <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">{{ session('success') }}</div>
+@endif
 
 <div class="space-y-5">
 
-    {{-- BANNER SAMBUTAN (Mengikuti gaya banner guru) --}}
+    {{-- BANNER SAMBUTAN --}}
     <section
         class="relative min-h-[280px] rounded-2xl overflow-hidden bg-[#0f2447] shadow-md"
         style="background-image: linear-gradient(90deg, rgba(10,28,58,0.95) 0%, rgba(10,28,58,0.72) 32%, rgba(10,28,58,0.15) 62%, rgba(10,28,58,0) 100%), url('{{ asset('images/foto_guru.jpeg') }}'); background-size: cover; background-position: center 35%;"
@@ -103,12 +98,6 @@
                     <span class="text-3xl md:text-4xl font-bold leading-tight">
                         {{ auth()->user()->name }}!
                     </span>
-
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/20 border border-white/20 px-3 py-1 text-xs font-semibold">
-                        <span class="w-2 h-2 rounded-full bg-amber-300" aria-hidden="true"></span>
-                        Administrator
-                    </span>
-                </div>
 
                 <p class="mt-3 text-sm text-blue-100">
                     Ringkasan data akademik dan administrasi sekolah hari ini.
@@ -169,7 +158,7 @@
     </section>
 
     {{-- KELUHAN & TINDAK LANJUT --}}
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
 
         {{-- KOTAK KELUHAN & PERMINTAAN AKUN MASUK --}}
         <div class="lg:col-span-2 bg-white/90 rounded-xl border border-slate-200 shadow-sm overflow-hidden">
@@ -190,7 +179,7 @@
             @if ($jumlahKeluhan > 0)
                 <div class="divide-y divide-slate-100">
                     @foreach ($keluhans as $item)
-                        <div class="px-5 py-4 transition-colors hover:bg-slate-50/80">
+                        <div class="px-5 py-4 transition-colors hover:bg-slate-50/80" x-data="{ tersalin: false }">
                             <div class="flex items-center justify-between gap-2">
                                 <p class="text-sm font-semibold text-slate-800">{{ $item->nama }}</p>
                                 <span class="text-xs text-slate-500">
@@ -203,6 +192,25 @@
                             <p class="mt-2 rounded-lg bg-slate-50 border border-slate-100 px-3.5 py-2.5 text-sm text-slate-700">
                                 {{ $item->pesan }}
                             </p>
+                            <div class="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                                <button type="button" class="rounded-full border border-slate-200 px-4 py-2"
+                                        @click="salinTeks(@js($item->kontak)).then(() => { tersalin = true; setTimeout(() => tersalin = false, 2000) })">
+                                    <span x-text="tersalin ? 'Tersalin!' : 'Salin Kontak'">Salin Kontak</span>
+                                </button>
+
+                                @if ($wa = $nomorWa($item->kontak))
+                                    <a href="https://wa.me/{{ $wa }}?text={{ rawurlencode('Halo ' . $item->nama . ', kami admin SIAKAD menanggapi pesan Anda.') }}"
+                                       target="_blank" rel="noopener" class="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-emerald-700">Balas WhatsApp</a>
+                                @endif
+
+                                @if ($urlSelesai = $linkSelesai($item->id))
+                                    <form method="POST" action="{{ $urlSelesai }}" class="ml-auto" onsubmit="return confirm('Tandai pesan ini sebagai selesai?')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="rounded-full bg-slate-900 px-4 py-2 text-white">Tandai Selesai</button>
+                                    </form>
+                                @endif
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -227,42 +235,23 @@
             @endif
         </div>
 
-        {{-- TINDAK LANJUT & INFORMASI (Samakan ritme dengan panel guru) --}}
-        <div class="bg-white/90 rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-100">
-                <h3 class="font-semibold text-slate-800">Tindak Lanjut &amp; Informasi</h3>
-                <p class="text-xs text-slate-500 mt-1">Informasi yang perlu diperhatikan.</p>
-            </div>
-
-            <div class="px-4">
-                @foreach ($tindakLanjut as $item)
-                    <a href="{{ $r($item['route']) }}"
-                       class="flex items-center gap-3 py-3.5 {{ !$loop->last ? 'border-b border-slate-100' : '' }} hover:bg-slate-50 transition-colors">
-                        <span class="w-9 h-9 shrink-0 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px]" fill="none"
-                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"
-                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="{{ $item['icon'] }}"/>
-                            </svg>
-                        </span>
-
-                        <span class="flex-1 min-w-0">
-                            <span class="block text-sm font-semibold text-slate-800">{{ $item['title'] }}</span>
-                            <span class="block text-xs text-slate-500 mt-0.5">{{ $item['desc'] }}</span>
-                        </span>
-
-                        <span class="inline-flex items-center gap-1.5 text-[10px] font-medium rounded-full px-2.5 py-1 {{ $item['badgeClass'] }}">
-                            @if ($item['dotClass'])
-                                <span class="w-1.5 h-1.5 rounded-full {{ $item['dotClass'] }}" aria-hidden="true"></span>
-                            @endif
-                            {{ $item['badgeText'] }}
-                        </span>
-                    </a>
-                @endforeach
-            </div>
-        </div>
-
+                @include('partials.kalender-akademik')
     </section>
-
 </div>
+
+{{-- Fungsi salin ke clipboard (dipakai tombol "Salin Kontak") --}}
+<script>
+    window.salinTeks = async function (teks) {
+        try {
+            await navigator.clipboard.writeText(teks);
+        } catch (e) {
+            var a = document.createElement('textarea');
+            a.value = teks;
+            document.body.appendChild(a);
+            a.select();
+            document.execCommand('copy');
+            a.remove();
+        }
+    };
+</script>
 @endsection
