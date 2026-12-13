@@ -69,6 +69,11 @@
         transform: translateX(0);
     }
 
+    .app-content {
+        width: 100%;
+        min-width: 0;
+    }
+
     @media (min-width: 1024px) {
         .app-sidebar {
             transform: translateX(0);
@@ -78,8 +83,10 @@
         .app-mobile-toggle {
             display: none !important;
         }
-        .app-main-shell {
+        .app-content {
             margin-left: var(--sidebar-w);
+            width: calc(100% - var(--sidebar-w));
+            min-width: 0;
         }
     }
 
