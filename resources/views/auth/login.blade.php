@@ -341,7 +341,7 @@
                                     required
                                     autofocus
                                     autocomplete="username"
-                                    placeholder="nama@siakad.com"
+                                    placeholder="Masukkan email"
                                     class="block w-full rounded-full border-slate-200 bg-white py-3 pl-12 pr-4 text-sm shadow-md focus:border-blue-800 focus:ring-blue-800"
                                 />
                             </div>
