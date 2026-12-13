@@ -1,18 +1,14 @@
 @php
-    // Tombol Detail hanya tampil jika fungsi show() dan halaman detail jadwal sudah ada
-    $adaDetail = method_exists(\App\Http\Controllers\ScheduleController::class, 'show')
-        && view()->exists('admin.schedules.show');
+    $adaDetail = method_exists(\App\Http\Controllers\ScheduleController::class, 'show') && view()->exists('admin.schedules.show');
 
-    // Nama kelas: mendukung kolom teks "class" maupun relasi ke tabel kelas
     $namaKelas = function ($s) {
         $k = $s->class ?? null;
         if (is_object($k)) {
-            return $k->class_name ?? $k->name ?? '-';
+            return $k->class_name ?? ($k->name ?? '-');
         }
-        return $k ?: (optional($s->schoolClass ?? null)->class_name ?? '-');
+        return $k ?: (optional($s->schoolClass)->class_name ?? '-');
     };
 
-    // Nomor urut tetap berlanjut di halaman 2, 3, dst.
     $mulai = method_exists($schedules, 'firstItem') ? ($schedules->firstItem() ?? 1) : 1;
 @endphp
 
@@ -30,12 +26,11 @@
                 {{-- Judul & Deskripsi --}}
                 <div class="mb-6">
                     <h1 class="text-2xl font-bold text-[#1E325C]">Data Jadwal Pelajaran</h1>
-                    <p class="text-sm text-gray-500 mt-1">
-                        Kelola informasi jadwal pelajaran, guru, kelas, dan ruangan.
-                    </p>
+                    <p class="text-sm text-gray-500 mt-1">Kelola informasi jadwal pelajaran, guru, kelas, dan ruangan</p>
                 </div>
 
-                @if(session('success'))
+                {{-- Notifikasi Sukses --}}
+                @if (session('success'))
                     <div class="mb-4 p-4 bg-green-100 border border-green-300 text-green-800 rounded-lg text-sm">
                         {{ session('success') }}
                     </div>
@@ -54,7 +49,7 @@
                         <button type="submit" class="bg-[#21467A] hover:bg-[#19355c] text-white font-medium text-sm px-5 py-2.5 rounded-lg transition">
                             Cari
                         </button>
-                        @if(request('search'))
+                        @if (request('search'))
                             <a href="{{ route('admin.schedules.index') }}" class="text-sm text-gray-500 hover:text-gray-700 px-2">
                                 Reset
                             </a>
@@ -80,43 +75,42 @@
                                 <th class="px-5 py-3.5 font-semibold">Hari</th>
                                 <th class="px-5 py-3.5 font-semibold">Waktu</th>
                                 <th class="px-5 py-3.5 font-semibold">Ruangan</th>
-                                <th class="px-5 py-3.5 font-semibold w-64">Aksi</th>
+                                <th class="px-5 py-3.5 font-semibold w-28">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 bg-white">
-                            @forelse($schedules as $schedule)
+                            @forelse ($schedules as $schedule)
                                 <tr class="hover:bg-gray-50 transition">
-                                    <td class="px-5 py-4 text-gray-700">{{ $mulai + $loop->index }}</td>
+                                    <td class="px-5 py-4 text-gray-700">
+                                        {{ $mulai + $loop->index }}
+                                    </td>
                                     <td class="px-5 py-4">
                                         <span class="bg-blue-50 text-[#1E325C] font-semibold px-2.5 py-1 rounded text-xs">
                                             {{ $namaKelas($schedule) }}
                                         </span>
                                     </td>
-                                    <td class="px-5 py-4 font-semibold text-[#1E325C]">{{ $schedule->subject->name ?? '-' }}</td>
-                                    <td class="px-5 py-4 text-gray-600">{{ $schedule->teacher->name ?? '-' }}</td>
-                                    <td class="px-5 py-4 text-gray-600">{{ $schedule->day }}</td>
-                                    <td class="px-5 py-4 text-gray-600">{{ $schedule->start_time }} - {{ $schedule->end_time }}</td>
-                                    <td class="px-5 py-4 text-gray-600">{{ $schedule->room }}</td>
+                                    <td class="px-5 py-4 font-semibold text-[#1E325C]">
+                                        {{ $schedule->subject->name ?? '-' }}
+                                    </td>
+                                    <td class="px-5 py-4 text-gray-600">
+                                        {{ $schedule->teacher->name ?? '-' }}
+                                    </td>
+                                    <td class="px-5 py-4 text-gray-600">
+                                        {{ $schedule->day ?? '-' }}
+                                    </td>
+                                    <td class="px-5 py-4 text-gray-600">
+                                        {{ $schedule->start_time }} - {{ $schedule->end_time }}
+                                    </td>
+                                    <td class="px-5 py-4 text-gray-600">
+                                        {{ $schedule->room ?? '-' }}
+                                    </td>
                                     <td class="px-5 py-4">
                                         <div class="flex items-center gap-2">
                                             @if ($adaDetail)
-                                                <a href="{{ route('admin.schedules.show', $schedule->id) }}"
-                                                   class="bg-blue-100 text-blue-700 hover:bg-blue-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
+                                                <a href="{{ route('admin.schedules.show', $schedule->id) }}" class="bg-blue-100 text-blue-700 hover:bg-blue-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
                                                     Detail
                                                 </a>
                                             @endif
-                                            <a href="{{ route('admin.schedules.edit', $schedule->id) }}"
-                                               class="bg-amber-100 text-amber-800 hover:bg-amber-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
-                                                Edit
-                                            </a>
-                                            <form action="{{ route('admin.schedules.destroy', $schedule->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data jadwal ini?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit"
-                                                        class="bg-rose-100 text-rose-700 hover:bg-rose-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
-                                                    Hapus
-                                                </button>
-                                            </form>
                                         </div>
                                     </td>
                                 </tr>
@@ -131,8 +125,11 @@
                     </table>
                 </div>
 
+                {{-- Paginasi --}}
                 @if (method_exists($schedules, 'links'))
-                    <div class="mt-4">{{ $schedules->links() }}</div>
+                    <div class="mt-4">
+                        {{ $schedules->links() }}
+                    </div>
                 @endif
 
             </div>
