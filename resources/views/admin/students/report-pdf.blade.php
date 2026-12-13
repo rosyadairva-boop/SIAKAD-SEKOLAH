@@ -2,7 +2,6 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-
     <title>Rapor Siswa</title>
 
     <style>
@@ -110,6 +109,10 @@
             text-decoration: underline;
         }
 
+        .signature-nip {
+            margin-top: 2px;
+        }
+
         .footer {
             margin-top: 25px;
             font-size: 9px;
@@ -202,12 +205,14 @@
     @endphp
 
     <div class="total-section">
-        Rata-rata Nilai: {{ number_format($average, 2, ',', '.') }}
+        Rata-rata Nilai:
+        {{ number_format($average, 2, ',', '.') }}
     </div>
 
     {{-- TANDA TANGAN --}}
     <table class="signature-table">
         <tr>
+            {{-- KEPALA SEKOLAH --}}
             <td>
                 Mengetahui,<br>
                 Kepala Sekolah
@@ -215,23 +220,30 @@
                 <div class="signature-space"></div>
 
                 <span class="signature-name">
-                    ........................................
+                    {{ $principal?->name ?? 'Belum diatur' }}
                 </span>
                 <br>
-                NIP. ....................................
+
+                <div class="signature-nip">
+                    NIP. {{ $principal?->nip ?? '-' }}
+                </div>
             </td>
 
+            {{-- WALI KELAS --}}
             <td>
-                {{ 'Sukamara' }}, {{ now()->format('d-m-Y') }}<br>
+                Sukamara, {{ now()->format('d-m-Y') }}<br>
                 Wali Kelas
 
                 <div class="signature-space"></div>
 
                 <span class="signature-name">
-                    ........................................
+                    {{ $homeroomTeacher?->name ?? 'Belum diatur' }}
                 </span>
                 <br>
-                NIP. ....................................
+
+                <div class="signature-nip">
+                    NIP. {{ $homeroomTeacher?->nip ?? '-' }}
+                </div>
             </td>
         </tr>
     </table>
