@@ -1,0 +1,90 @@
+@php
+    // Ubah daftar agenda di sini: 'TAHUN-BULAN-TANGGAL' => 'Nama kegiatan' (CONTOH, sesuaikan)
+    $agenda = [
+        '2026-12-14' => 'Contoh: Pengolahan nilai rapor',
+        '2026-12-18' => 'Contoh: Pembagian rapor semester ganjil',
+        '2026-12-25' => 'Libur Hari Natal',
+        '2027-01-01' => 'Libur Tahun Baru',
+        '2027-01-04' => 'Contoh: Awal semester genap',
+    ];
+@endphp
+<style>
+    .ka { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; overflow: hidden; }
+    .ka-atas { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 20px; background: #13264b; color: #fff; }
+    .ka-atas button { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,.12); }
+    .ka-isi { display: flex; flex-wrap: wrap; gap: 24px; padding: 20px; }
+    .ka-grid { flex: 1 1 280px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 13px; }
+    .ka-grid b { font-size: 11px; color: #6b7280; padding: 4px 0; }
+    .ka-grid span { padding: 8px 0; border-radius: 8px; }
+    .ka-grid .minggu { color: #dc2626; }
+    .ka-grid .ada { background: #ffede8; color: #c2410c; font-weight: 700; }
+    .ka-grid .kini { background: #13264b; color: #fff; font-weight: 700; }
+    .ka-daftar { flex: 1 1 220px; font-size: 13px; }
+    .ka-daftar li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .ka-daftar em { flex: none; width: 34px; font-style: normal; font-weight: 700; color: #ff6b4a; }
+</style>
+
+<div class="ka" id="kalenderAkademik">
+    <div class="ka-atas">
+        <button type="button" data-geser="-1" aria-label="Bulan sebelumnya">&lsaquo;</button>
+        <div style="text-align:center">
+            <h3 style="font-weight:700">Kalender Akademik</h3>
+            <p data-judul style="font-size:13px;opacity:.8"></p>
+        </div>
+        <button type="button" data-geser="1" aria-label="Bulan berikutnya">&rsaquo;</button>
+    </div>
+    <div class="ka-isi">
+        <div class="ka-grid" data-grid></div>
+        <ul class="ka-daftar" data-daftar></ul>
+    </div>
+</div>
+
+<script>
+(function () {
+    const agenda = @json($agenda);
+    const root = document.getElementById('kalenderAkademik');
+    const kini = new Date();
+    let bulan = new Date(kini.getFullYear(), kini.getMonth(), 1);
+    const dua = n => String(n).padStart(2, '0');
+
+    function el(tag, teks, kelas) {
+        const e = document.createElement(tag);
+        e.textContent = teks;
+        if (kelas) e.className = kelas;
+        return e;
+    }
+
+    function gambar() {
+        const th = bulan.getFullYear(), bl = bulan.getMonth();
+        const grid = root.querySelector('[data-grid]');
+        const daftar = root.querySelector('[data-daftar]');
+        root.querySelector('[data-judul]').textContent = bulan.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        grid.replaceChildren(...['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map(h => el('b', h)));
+        daftar.replaceChildren();
+
+        for (let i = 0; i < bulan.getDay(); i++) grid.append(el('span', ''));
+
+        for (let t = 1; t <= new Date(th, bl + 1, 0).getDate(); t++) {
+            const kunci = th + '-' + dua(bl + 1) + '-' + dua(t);
+            const hariIni = new Date(th, bl, t).toDateString() === kini.toDateString();
+            const kelas = hariIni ? 'kini' : agenda[kunci] ? 'ada' : new Date(th, bl, t).getDay() === 0 ? 'minggu' : '';
+            const sel = el('span', t, kelas);
+            grid.append(sel);
+
+            if (agenda[kunci]) {
+                sel.title = agenda[kunci];
+                const li = document.createElement('li');
+                li.append(el('em', dua(t)), el('span', agenda[kunci]));
+                daftar.append(li);
+            }
+        }
+        if (!daftar.children.length) daftar.append(el('li', 'Belum ada agenda bulan ini.'));
+    }
+
+    root.querySelectorAll('[data-geser]').forEach(b => b.addEventListener('click', () => {
+        bulan.setMonth(bulan.getMonth() + Number(b.dataset.geser));
+        gambar();
+    }));
+    gambar();
+})();
+</script>

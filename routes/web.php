@@ -73,7 +73,7 @@ Route::middleware('auth')->group(function () {
                 $totalSiswa  = Student::count();
                 $totalKelas  = SchoolClass::count();
                 $totalMapel  = Subject::count();
-                $keluhans    = Keluhan::latest()->get();
+                $keluhans    = Keluhan::whereNull('selesai_at')->latest()->get();
 
                 return view('admin.dashboard', compact(
                     'totalGuru',
@@ -83,6 +83,9 @@ Route::middleware('auth')->group(function () {
                     'keluhans'
                 ));
             })->name('dashboard');
+
+            // Tandai keluhan selesai
+            Route::patch('keluhan/{keluhan}/selesai', [\App\Http\Controllers\KeluhanController::class, 'selesai'])->name('keluhan.selesai');
 
             // Export & Import Guru
             Route::get('guru/export', [GuruController::class, 'export'])->name('guru.export');
@@ -281,4 +284,12 @@ Route::middleware('guest')->group(function () {
         ->name('password.otp.baru');
     Route::post('/lupa-password/baru', [\App\Http\Controllers\Auth\OtpPasswordController::class, 'simpan'])
         ->name('password.otp.simpan');
+});
+
+
+// Agenda Kalender Akademik (hak admin dicek di controller)
+Route::middleware('auth')->prefix('admin/agenda')->name('agenda.')->group(function () {
+    Route::post('/', [\App\Http\Controllers\AgendaAkademikController::class, 'simpan'])->name('simpan');
+    Route::put('/{id}', [\App\Http\Controllers\AgendaAkademikController::class, 'simpan'])->name('ubah');
+    Route::delete('/{id}', [\App\Http\Controllers\AgendaAkademikController::class, 'hapus'])->name('hapus');
 });
