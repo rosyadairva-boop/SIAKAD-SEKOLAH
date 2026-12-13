@@ -1,7 +1,3 @@
-/* ==========================================================================
-   SIAKAD ADMIN STYLESHEET - resources/css/admin.css
-   ========================================================================== */
-
 :root {
   /* Warna Utama & Permukaan */
   --siakad-navy: #0f294a;
@@ -38,7 +34,9 @@
   --space-element: 16px;
 }
 
-/* Layout Dasar & Latar Belakang Halaman */
+/* ==========================================================================
+   Layout Dasar & Navigasi
+   ========================================================================== */
 .siakad-shell {
   display: flex;
   min-height: 100vh;
@@ -62,6 +60,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
 }
 
 .siakad-sidebar-nav {
@@ -118,7 +117,9 @@
   margin: 0 auto;
 }
 
-/* Header Halaman */
+/* ==========================================================================
+   Header Halaman, Judul & Subjudul
+   ========================================================================== */
 .siakad-page-header {
   display: flex;
   flex-wrap: wrap;
@@ -141,7 +142,16 @@
   margin: 4px 0 0 0;
 }
 
-/* Card & Formulir (Tanpa garis pemisah internal berlebih) */
+.siakad-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   Card & Formulir (Tanpa garis pemisah internal berlebih)
+   ========================================================================== */
 .siakad-card {
   background-color: var(--siakad-surface);
   border: 1px solid var(--siakad-border-subtle);
@@ -170,6 +180,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-element);
+}
+
+.siakad-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 
 .siakad-form-grid {
@@ -230,7 +248,9 @@
   margin-top: 24px;
 }
 
-/* Tombol Standar */
+/* ==========================================================================
+   Tombol Standar (Aturan Warna Wajib)
+   ========================================================================== */
 .siakad-btn {
   display: inline-flex;
   align-items: center;
@@ -309,7 +329,32 @@
   background-color: var(--btn-gray-hover);
 }
 
-/* Tabel (Header Navy & Garis Baris Minimalis) */
+/* ==========================================================================
+   Baris Tombol Aksi di Bagian Bawah Halaman (Detail / Form)
+   Desktop: Kembali di kiri, Edit & Hapus di kanan.
+   < Desktop: Menumpuk vertikal & lebar penuh.
+   ========================================================================== */
+.siakad-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.siakad-detail-actions__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.siakad-detail-actions__right form {
+  margin: 0;
+}
+
+/* ==========================================================================
+   Tabel (Header Navy & Garis Baris Minimalis)
+   ========================================================================== */
 .siakad-table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -351,7 +396,16 @@
   vertical-align: middle;
 }
 
-/* Notifikasi Berhasil & Gagal */
+.siakad-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   Notifikasi Berhasil & Gagal
+   ========================================================================== */
 .siakad-alert {
   padding: 14px 18px;
   border-radius: var(--radius-control);
@@ -375,7 +429,9 @@
   border: 1px solid #fca5a5;
 }
 
-/* Modal */
+/* ==========================================================================
+   Modal
+   ========================================================================== */
 .siakad-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -399,7 +455,9 @@
   gap: 18px;
 }
 
-/* Responsif Laptop & HP */
+/* ==========================================================================
+   Responsif Laptop, Tablet & HP
+   ========================================================================== */
 @media (max-width: 1024px) {
   .siakad-sidebar {
     position: fixed;
@@ -412,6 +470,25 @@
 
   .siakad-sidebar.is-open {
     transform: translateX(0);
+  }
+}
+
+@media (max-width: 1023px) {
+  .siakad-detail-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .siakad-detail-actions__right {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .siakad-detail-actions .siakad-btn,
+  .siakad-detail-actions__right .siakad-btn,
+  .siakad-detail-actions__right form,
+  .siakad-detail-actions__right form .siakad-btn {
+    width: 100%;
   }
 }
 
@@ -429,7 +506,9 @@
     grid-template-columns: 1fr;
   }
 
-  .siakad-page-header {
+  .siakad-page-header,
+  .siakad-header-actions,
+  .siakad-filter-bar {
     align-items: stretch;
   }
 }
