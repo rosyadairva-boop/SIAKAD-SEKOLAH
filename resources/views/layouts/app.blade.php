@@ -1,3 +1,4 @@
+ 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -37,192 +38,167 @@
 
 @auth
 
-    <div
-        x-data="{
-            sidebarOpen: !document.documentElement.classList.contains('sidebar-closed'),
-            mobileOpen: false,
+<div
+    x-data="{
+        sidebarOpen: !document.documentElement.classList.contains('sidebar-closed'),
+        mobileOpen: false,
 
-            toggle() {
-                if (window.innerWidth < 1024) {
-                    this.mobileOpen = !this.mobileOpen;
-                    return;
-                }
-
-                this.sidebarOpen = !this.sidebarOpen;
-
-                document.documentElement.classList.toggle(
-                    'sidebar-closed',
-                    !this.sidebarOpen
-                );
-
-                try {
-                    localStorage.setItem(
-                        'siakad.sidebarOpen',
-                        this.sidebarOpen
-                    );
-                } catch (e) {}
-            },
-
-            closeMobile() {
-                this.mobileOpen = false;
+        toggle() {
+            if (window.innerWidth < 1024) {
+                this.mobileOpen = !this.mobileOpen;
+                return;
             }
-        }"
 
-        x-init="$watch('mobileOpen', value => {
-            document.body.classList.toggle(
-                'overflow-hidden',
-                value && window.innerWidth < 1024
+            this.sidebarOpen = !this.sidebarOpen;
+
+            document.documentElement.classList.toggle(
+                'sidebar-closed',
+                !this.sidebarOpen
             );
-        })"
 
-        :class="{ 'is-mobile-open': mobileOpen }"
+            try {
+                localStorage.setItem(
+                    'siakad.sidebarOpen',
+                    this.sidebarOpen ? 'true' : 'false'
+                );
+            } catch (e) {}
+        },
 
-        @keydown.escape.window="closeMobile()"
+        closeMobile() {
+            this.mobileOpen = false;
+        }
+    }"
 
-        @resize.window="if (window.innerWidth >= 1024) closeMobile()"
+    x-init="$watch('mobileOpen', value => {
+        document.body.classList.toggle(
+            'overflow-hidden',
+            value && window.innerWidth < 1024
+        );
+    })"
 
-        @click="if ($event.target.closest('a[href]') && window.innerWidth < 1024) closeMobile()"
+    :class="{
+        'is-mobile-open': mobileOpen,
+        'sidebar-is-closed': !sidebarOpen
+    }"
 
-        class="app-wrapper"
-    >
+    @keydown.escape.window="closeMobile()"
+    @resize.window="if (window.innerWidth >= 1024) closeMobile()"
+    @click="if ($event.target.closest('a[href]') && window.innerWidth < 1024) closeMobile()"
 
-        {{-- SIDEBAR --}}
+    class="app-wrapper"
+>
 
-        @if ($role === 'admin')
+    {{-- SIDEBAR BERDASARKAN ROLE --}}
+    @if ($role === 'admin')
 
-            @include('layouts.admin-sidebar')
+        @include('layouts.admin-sidebar')
 
-        @elseif ($role === 'guru')
+    @elseif ($role === 'guru')
 
-            @include('layouts.guru-sidebar')
+        @include('layouts.guru-sidebar')
 
-        @else
+    @else
 
-            @include('layouts.sidebar', [
-                'roleLabel' => $roleLabel,
-                'menuItems' => [
-                    [
-                        'label' => 'Dashboard',
-                        'route' => 'dashboard',
-                        'icon' => 'home',
-                        'active' => ['dashboard']
-                    ],
+        @include('layouts.sidebar', [
+            'roleLabel' => $roleLabel,
+            'menuItems' => [
+                [
+                    'label' => 'Dashboard',
+                    'route' => 'dashboard',
+                    'icon' => 'home',
+                    'active' => ['dashboard']
                 ],
-            ])
+            ],
+        ])
 
-        @endif
+    @endif
 
+    {{-- OVERLAY MOBILE --}}
+    <div
+        x-show="mobileOpen"
+        x-cloak
+        x-transition.opacity.duration.200ms
+        @click="closeMobile()"
+        aria-hidden="true"
+        class="app-sidebar-overlay"
+    ></div>
 
-        {{-- OVERLAY MOBILE --}}
+    {{-- KONTEN UTAMA --}}
+    <div class="app-content">
 
-        <div
-            x-show="mobileOpen"
-            x-cloak
-            x-transition.opacity.duration.200ms
-            @click="closeMobile()"
-            aria-hidden="true"
-            class="app-sidebar-overlay"
-        ></div>
+        {{-- HEADER --}}
+        <header class="app-header">
 
+            <div class="app-header-left">
 
-        {{-- KONTEN UTAMA --}}
-
-        <div class="app-content">
-
-            {{-- HEADER --}}
-
-            <header class="app-header">
-
-                <div class="app-header-left">
-
-                    <button
-                        @click="toggle()"
-                        type="button"
-                        title="Tampilkan / sembunyikan menu"
-                        aria-label="Tampilkan / sembunyikan menu"
-                        :aria-expanded="window.innerWidth < 1024 ? mobileOpen : sidebarOpen"
-                        class="app-menu-toggle"
+                <button
+                    @click="toggle()"
+                    type="button"
+                    title="Tampilkan / sembunyikan menu"
+                    aria-label="Tampilkan / sembunyikan menu"
+                    :aria-expanded="window.innerWidth < 1024 ? mobileOpen : sidebarOpen"
+                    class="app-menu-toggle"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="app-menu-icon"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true"
                     >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="app-menu-icon"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            aria-hidden="true"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M4 6h16M4 12h16M4 18h16"
-                            />
-                        </svg>
-                    </button>
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M4 6h16M4 12h16M4 18h16"
+                        />
+                    </svg>
+                </button>
 
-                    <h1 class="app-page-title">
+                <h1 class="app-page-title">
+                    @isset($header)
+                        {{ $header }}
+                    @elseif (View::hasSection('title'))
+                        @yield('title')
+                    @else
+                        {{ $title ?? 'Dashboard' }}
+                    @endisset
+                </h1>
 
-                        @isset($header)
+            </div>
 
-                            {{ $header }}
+            {{-- INFORMASI PENGGUNA --}}
+            <div class="app-header-right">
 
-                        @elseif (View::hasSection('title'))
+                <div class="app-date">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="app-date-icon"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        aria-hidden="true"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        />
+                    </svg>
 
-                            @yield('title')
-
-                        @else
-
-                            {{ $title ?? 'Dashboard' }}
-
-                        @endisset
-
-                    </h1>
-
+                    <span>
+                        {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
+                    </span>
                 </div>
 
+                <div class="app-user-info">
+                    <p class="app-user-name">{{ $user->name }}</p>
+                    <p class="app-user-role">{{ $roleLabel }}</p>
+                </div>
 
-                {{-- INFORMASI PENGGUNA --}}
-
-                <div class="app-header-right">
-
-                    <div class="app-date">
-
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="app-date-icon"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            aria-hidden="true"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                            />
-                        </svg>
-
-                        <span>
-                            {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
-                        </span>
-
-                    </div>
-
-
-                    <div class="app-user-info">
-
-                        <p class="app-user-name">
-                            {{ $user->name }}
-                        </p>
-
-                        <p class="app-user-role">
-                            {{ $roleLabel }}
-                        </p>
-
-                    </div>
-
-
+                @if (Route::has('profile.edit'))
                     <a
                         href="{{ route('profile.edit') }}"
                         title="Pengaturan Profil"
@@ -231,86 +207,67 @@
                     >
                         {{ strtoupper(mb_substr($user->name, 0, 1)) }}
                     </a>
-
-                </div>
-
-            </header>
-
-
-            {{-- ISI HALAMAN --}}
-
-            <main class="app-main">
-
-                {{ $slot ?? '' }}
-
-                @yield('content')
-
-            </main>
-
-        </div>
-
-    </div>
-
-@else
-
-    {{-- HALAMAN BELUM LOGIN --}}
-
-    <div class="app-guest-wrapper">
-
-        <header class="app-header app-guest-header">
-
-            <div class="app-guest-brand">
-
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="app-guest-logo"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    aria-hidden="true"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.73z"
-                    />
-
-                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-
-                    <line x1="12" y1="22.08" x2="12" y2="12"/>
-                </svg>
-
-                <span>
-                    {{ config('app.name', 'SIAKAD') }}
-                </span>
+                @else
+                    <div class="app-profile-avatar">
+                        {{ strtoupper(mb_substr($user->name, 0, 1)) }}
+                    </div>
+                @endif
 
             </div>
-
-
-            @if (Route::has('login'))
-
-                <a
-                    href="{{ route('login') }}"
-                    class="app-login-button"
-                >
-                    Masuk
-                </a>
-
-            @endif
-
         </header>
 
-
+        {{-- ISI HALAMAN --}}
         <main class="app-main">
-
             {{ $slot ?? '' }}
-
             @yield('content')
-
         </main>
 
     </div>
+</div>
+
+@else
+
+{{-- HALAMAN BELUM LOGIN --}}
+<div class="app-guest-wrapper">
+
+    <header class="app-header app-guest-header">
+
+        <div class="app-guest-brand">
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="app-guest-logo"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+            >
+                <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.73z"
+                />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+
+            <span>{{ config('app.name', 'SIAKAD') }}</span>
+        </div>
+
+        @if (Route::has('login'))
+            <a href="{{ route('login') }}" class="app-login-button">
+                Masuk
+            </a>
+        @endif
+
+    </header>
+
+    <main class="app-main">
+        {{ $slot ?? '' }}
+        @yield('content')
+    </main>
+
+</div>
 
 @endauth
 
