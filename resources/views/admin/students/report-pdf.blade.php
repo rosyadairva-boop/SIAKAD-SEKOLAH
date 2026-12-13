@@ -220,12 +220,12 @@
                 <div class="signature-space"></div>
 
                 <span class="signature-name">
-                    {{ $principal?->name ?? 'Belum diatur' }}
+                    {{ $signature?->principal_name ?? 'Belum diarsipkan' }}
                 </span>
                 <br>
 
                 <div class="signature-nip">
-                    NIP. {{ $principal?->nip ?? '-' }}
+                    NIP. {{ $signature?->principal_nip ?? '-' }}
                 </div>
             </td>
 
@@ -237,12 +237,12 @@
                 <div class="signature-space"></div>
 
                 <span class="signature-name">
-                    {{ $homeroomTeacher?->name ?? 'Belum diatur' }}
+                    {{ $signature?->homeroom_teacher_name ?? 'Belum diarsipkan' }}
                 </span>
                 <br>
 
                 <div class="signature-nip">
-                    NIP. {{ $homeroomTeacher?->nip ?? '-' }}
+                    NIP. {{ $signature?->homeroom_teacher_nip ?? '-' }}
                 </div>
             </td>
         </tr>
