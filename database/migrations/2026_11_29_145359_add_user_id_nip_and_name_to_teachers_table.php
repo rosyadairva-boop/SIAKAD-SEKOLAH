@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -10,21 +9,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('teachers', function (Blueprint $table) {
-            $table->foreignId('user_id')
-                ->nullable()
-                ->constrained('users')
-                ->nullOnDelete();
-
-            $table->unique('user_id');
+            // user_id dan nip sudah dibuat pada migration awal.
+            // name dibuat pada migration add_academic_fields_to_teachers.
         });
     }
 
     public function down(): void
     {
-        Schema::table('teachers', function (Blueprint $table) {
-            $table->dropForeign(['user_id']);
-            $table->dropUnique(['user_id']);
-            $table->dropColumn('user_id');
-        });
+        // Tidak menghapus kolom yang dimiliki migration sebelumnya.
     }
 };
