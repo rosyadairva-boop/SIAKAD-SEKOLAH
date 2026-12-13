@@ -1,0 +1,435 @@
+/* ==========================================================================
+   SIAKAD ADMIN STYLESHEET - resources/css/admin.css
+   ========================================================================== */
+
+:root {
+  /* Warna Utama & Permukaan */
+  --siakad-navy: #0f294a;
+  --siakad-navy-dark: #091b33;
+  --siakad-navy-light: #1a3d6b;
+  --siakad-bg-page: #f4f6f9;
+  --siakad-surface: #ffffff;
+  --siakad-text: #1e293b;
+  --siakad-muted: #64748b;
+  --siakad-border-subtle: #e2e8f0;
+
+  /* Warna Tombol Wajib */
+  --btn-green: #16a34a;
+  --btn-green-hover: #15803d;
+
+  --btn-blue: #2563eb;
+  --btn-blue-hover: #1d4ed8;
+
+  --btn-yellow: #eab308;
+  --btn-yellow-hover: #ca8a04;
+  --btn-yellow-text: #0f172a;
+
+  --btn-red: #dc2626;
+  --btn-red-hover: #b91c1c;
+
+  --btn-gray: #64748b;
+  --btn-gray-hover: #475569;
+
+  /* Radius & Spasi */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --space-page: 24px;
+  --space-section: 24px;
+  --space-element: 16px;
+}
+
+/* Layout Dasar & Latar Belakang Halaman */
+.siakad-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--siakad-bg-page);
+  color: var(--siakad-text);
+}
+
+.siakad-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background-color: var(--siakad-navy);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, width 0.25s ease;
+}
+
+.siakad-sidebar-header {
+  padding: 20px;
+  background-color: var(--siakad-navy-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.siakad-sidebar-nav {
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.siakad-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  color: #cbd5e1;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.siakad-nav-link:hover,
+.siakad-nav-link.is-active {
+  background-color: var(--siakad-navy-light);
+  color: #ffffff;
+}
+
+.siakad-main-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.siakad-topbar {
+  background-color: var(--siakad-surface);
+  padding: 14px var(--space-page);
+  border-bottom: 1px solid var(--siakad-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.siakad-content {
+  padding: var(--space-page);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Header Halaman */
+.siakad-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.siakad-page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--siakad-text);
+  margin: 0;
+}
+
+.siakad-page-subtitle {
+  font-size: 0.875rem;
+  color: var(--siakad-muted);
+  margin: 4px 0 0 0;
+}
+
+/* Card & Formulir (Tanpa garis pemisah internal berlebih) */
+.siakad-card {
+  background-color: var(--siakad-surface);
+  border: 1px solid var(--siakad-border-subtle);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.siakad-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.siakad-card-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--siakad-text);
+  margin: 0;
+}
+
+.siakad-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-element);
+}
+
+.siakad-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+.siakad-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.siakad-form-group--full {
+  grid-column: 1 / -1;
+}
+
+.siakad-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--siakad-text);
+}
+
+.siakad-input,
+.siakad-select,
+.siakad-textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  font-size: 0.9375rem;
+  color: var(--siakad-text);
+  background-color: var(--siakad-surface);
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-control);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.siakad-textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.siakad-input:focus,
+.siakad-select:focus,
+.siakad-textarea:focus {
+  outline: none;
+  border-color: var(--btn-blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.siakad-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Tombol Standar */
+.siakad-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: var(--radius-control);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.siakad-btn--sm {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 0.8125rem;
+}
+
+/* Tambah & Simpan = Hijau */
+.siakad-btn--add,
+.siakad-btn--save {
+  background-color: var(--btn-green);
+  color: #ffffff;
+}
+
+.siakad-btn--add:hover,
+.siakad-btn--save:hover {
+  background-color: var(--btn-green-hover);
+}
+
+/* Cari = Biru */
+.siakad-btn--search {
+  background-color: var(--btn-blue);
+  color: #ffffff;
+}
+
+.siakad-btn--search:hover {
+  background-color: var(--btn-blue-hover);
+}
+
+/* Edit = Kuning */
+.siakad-btn--edit {
+  background-color: var(--btn-yellow);
+  color: var(--btn-yellow-text);
+}
+
+.siakad-btn--edit:hover {
+  background-color: var(--btn-yellow-hover);
+}
+
+/* Hapus = Merah */
+.siakad-btn--delete {
+  background-color: var(--btn-red);
+  color: #ffffff;
+}
+
+.siakad-btn--delete:hover {
+  background-color: var(--btn-red-hover);
+}
+
+/* Batal / Kembali = Abu-abu */
+.siakad-btn--cancel,
+.siakad-btn--back {
+  background-color: var(--btn-gray);
+  color: #ffffff;
+}
+
+.siakad-btn--cancel:hover,
+.siakad-btn--back:hover {
+  background-color: var(--btn-gray-hover);
+}
+
+/* Tabel (Header Navy & Garis Baris Minimalis) */
+.siakad-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--siakad-border-subtle);
+}
+
+.siakad-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--siakad-surface);
+  font-size: 0.9rem;
+}
+
+.siakad-table thead th {
+  background-color: var(--siakad-navy);
+  color: #ffffff;
+  font-weight: 600;
+  text-align: left;
+  padding: 12px 16px;
+  white-space: nowrap;
+}
+
+.siakad-table tbody tr {
+  border-bottom: 1px solid #eef2f6;
+}
+
+.siakad-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.siakad-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.siakad-table tbody td {
+  padding: 12px 16px;
+  color: var(--siakad-text);
+  vertical-align: middle;
+}
+
+/* Notifikasi Berhasil & Gagal */
+.siakad-alert {
+  padding: 14px 18px;
+  border-radius: var(--radius-control);
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.siakad-alert--success {
+  background-color: #dcfce7;
+  color: #14532d;
+  border: 1px solid #86efac;
+}
+
+.siakad-alert--error {
+  background-color: #fee2e2;
+  color: #7f1d1d;
+  border: 1px solid #fca5a5;
+}
+
+/* Modal */
+.siakad-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.siakad-modal-panel {
+  width: 100%;
+  max-width: 560px;
+  background-color: var(--siakad-surface);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Responsif Laptop & HP */
+@media (max-width: 1024px) {
+  .siakad-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 40;
+    transform: translateX(-100%);
+  }
+
+  .siakad-sidebar.is-open {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .siakad-content {
+    padding: 16px;
+    gap: 18px;
+  }
+
+  .siakad-card {
+    padding: 18px;
+  }
+
+  .siakad-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .siakad-page-header {
+    align-items: stretch;
+  }
+}

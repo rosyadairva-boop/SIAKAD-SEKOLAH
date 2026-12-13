@@ -19,86 +19,9 @@
     </script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <style>
-        :root {
-            --sidebar-w: 256px;
-            --header-h: 72px;
-            --sidebar-bg: #0e203d;
-            --sidebar-active: #243654;
-            --sidebar-text: #cbd5e1;
-            --sidebar-muted: #94a3b8;
-            --sidebar-border: rgba(255, 255, 255, 0.08);
-            --page-bg: #f4f7fc;
-        }
-
-        [x-cloak] { display: none !important; }
-
-        /* ===== SIDEBAR DESKTOP & MOBILE ===== */
-        .app-sidebar {
-            position: fixed;
-            inset: 0 auto 0 0;
-            width: var(--sidebar-w);
-            background: var(--sidebar-bg);
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            z-index: 40;
-            transform: translateX(0);
-            transition: transform .25s cubic-bezier(.4, 0, .2, 1);
-            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.25);
-        }
-
-        @media (min-width: 1024px) {
-            .app-sidebar {
-                box-shadow: none;
-            }
-        }
-
-        /* ===== AREA KONTEN ===== */
-        .app-content {
-            margin-left: var(--sidebar-w);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            transition: margin-left .25s cubic-bezier(.4, 0, .2, 1);
-        }
-
-        .app-header {
-            height: var(--header-h);
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        /* Status tertutup di desktop */
-        .sidebar-closed .app-sidebar {
-            transform: translateX(-100%);
-        }
-        .sidebar-closed .app-content {
-            margin-left: 0;
-        }
-
-        /* Layar < 1024px: sidebar disembunyikan secara default, muncul saat .is-mobile-open */
-        @media (max-width: 1023px) {
-            .app-sidebar {
-                transform: translateX(-100%);
-            }
-            .app-content {
-                margin-left: 0 !important;
-            }
-            .is-mobile-open .app-sidebar {
-                transform: translateX(0);
-            }
-        }
-    </style>
 </head>
 
-<body class="font-sans antialiased" style="background-color: var(--page-bg);">
+<body class="font-sans antialiased app-body">
 
 @php
     $user = Auth::user();
@@ -114,138 +37,279 @@
 
 @auth
 
-    <div x-data="{
+    <div
+        x-data="{
             sidebarOpen: !document.documentElement.classList.contains('sidebar-closed'),
             mobileOpen: false,
+
             toggle() {
                 if (window.innerWidth < 1024) {
                     this.mobileOpen = !this.mobileOpen;
                     return;
                 }
+
                 this.sidebarOpen = !this.sidebarOpen;
-                document.documentElement.classList.toggle('sidebar-closed', !this.sidebarOpen);
-                try { localStorage.setItem('siakad.sidebarOpen', this.sidebarOpen); } catch (e) {}
+
+                document.documentElement.classList.toggle(
+                    'sidebar-closed',
+                    !this.sidebarOpen
+                );
+
+                try {
+                    localStorage.setItem(
+                        'siakad.sidebarOpen',
+                        this.sidebarOpen
+                    );
+                } catch (e) {}
             },
+
             closeMobile() {
                 this.mobileOpen = false;
             }
-         }"
-         x-init="$watch('mobileOpen', value => {
-             document.body.classList.toggle('overflow-hidden', value && window.innerWidth < 1024);
-         })"
-         :class="{ 'is-mobile-open': mobileOpen }"
-         @keydown.escape.window="closeMobile()"
-         @resize.window="if (window.innerWidth >= 1024) closeMobile()"
-         @click="if ($event.target.closest('a[href]') && window.innerWidth < 1024) closeMobile()"
-         class="min-h-screen">
+        }"
 
-        {{-- ==================== SIDEBAR (file terpisah per peran) ==================== --}}
+        x-init="$watch('mobileOpen', value => {
+            document.body.classList.toggle(
+                'overflow-hidden',
+                value && window.innerWidth < 1024
+            );
+        })"
+
+        :class="{ 'is-mobile-open': mobileOpen }"
+
+        @keydown.escape.window="closeMobile()"
+
+        @resize.window="if (window.innerWidth >= 1024) closeMobile()"
+
+        @click="if ($event.target.closest('a[href]') && window.innerWidth < 1024) closeMobile()"
+
+        class="app-wrapper"
+    >
+
+        {{-- SIDEBAR --}}
+
         @if ($role === 'admin')
+
             @include('layouts.admin-sidebar')
+
         @elseif ($role === 'guru')
+
             @include('layouts.guru-sidebar')
+
         @else
+
             @include('layouts.sidebar', [
                 'roleLabel' => $roleLabel,
                 'menuItems' => [
-                    ['label' => 'Dashboard', 'route' => 'dashboard', 'icon' => 'home', 'active' => ['dashboard']],
+                    [
+                        'label' => 'Dashboard',
+                        'route' => 'dashboard',
+                        'icon' => 'home',
+                        'active' => ['dashboard']
+                    ],
                 ],
             ])
+
         @endif
 
-        <div x-show="mobileOpen"
-             x-cloak
-             x-transition.opacity.duration.200ms
-             @click="closeMobile()"
-             aria-hidden="true"
-             class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-[1px] lg:hidden"></div>
 
-        {{-- ==================== KONTEN ==================== --}}
+        {{-- OVERLAY MOBILE --}}
+
+        <div
+            x-show="mobileOpen"
+            x-cloak
+            x-transition.opacity.duration.200ms
+            @click="closeMobile()"
+            aria-hidden="true"
+            class="app-sidebar-overlay"
+        ></div>
+
+
+        {{-- KONTEN UTAMA --}}
+
         <div class="app-content">
 
-            <header class="app-header flex items-center justify-between gap-4 px-4 sm:px-8">
-                <div class="flex items-center gap-3 min-w-0">
-                    <button @click="toggle()"
-                            type="button"
-                            title="Tampilkan / sembunyikan menu"
-                            aria-label="Tampilkan / sembunyikan menu"
-                            :aria-expanded="window.innerWidth < 1024 ? mobileOpen : sidebarOpen"
-                            class="p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none"
-                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            {{-- HEADER --}}
+
+            <header class="app-header">
+
+                <div class="app-header-left">
+
+                    <button
+                        @click="toggle()"
+                        type="button"
+                        title="Tampilkan / sembunyikan menu"
+                        aria-label="Tampilkan / sembunyikan menu"
+                        :aria-expanded="window.innerWidth < 1024 ? mobileOpen : sidebarOpen"
+                        class="app-menu-toggle"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="app-menu-icon"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            aria-hidden="true"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M4 6h16M4 12h16M4 18h16"
+                            />
                         </svg>
                     </button>
 
-                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 truncate">
+                    <h1 class="app-page-title">
+
                         @isset($header)
+
                             {{ $header }}
+
                         @elseif (View::hasSection('title'))
+
                             @yield('title')
+
                         @else
+
                             {{ $title ?? 'Dashboard' }}
+
                         @endisset
+
                     </h1>
+
                 </div>
 
-                <div class="flex items-center gap-4 shrink-0">
-                    <div class="hidden md:flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-600">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                             stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+
+                {{-- INFORMASI PENGGUNA --}}
+
+                <div class="app-header-right">
+
+                    <div class="app-date">
+
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="app-date-icon"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            aria-hidden="true"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                            />
                         </svg>
-                        <span class="whitespace-nowrap">
+
+                        <span>
                             {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
                         </span>
+
                     </div>
 
-                    <div class="hidden sm:block text-right leading-tight">
-                        <p class="text-sm font-semibold text-slate-800">{{ $user->name }}</p>
-                        <p class="text-xs text-slate-500 mt-0.5">{{ $roleLabel }}</p>
+
+                    <div class="app-user-info">
+
+                        <p class="app-user-name">
+                            {{ $user->name }}
+                        </p>
+
+                        <p class="app-user-role">
+                            {{ $roleLabel }}
+                        </p>
+
                     </div>
 
-                    <a href="{{ route('profile.edit') }}" title="Pengaturan Profil" aria-label="Pengaturan Profil"
-                       class="w-10 h-10 rounded-full bg-slate-200 text-slate-700 text-base font-bold flex items-center justify-center hover:bg-blue-100 hover:text-blue-700 transition">
+
+                    <a
+                        href="{{ route('profile.edit') }}"
+                        title="Pengaturan Profil"
+                        aria-label="Pengaturan Profil"
+                        class="app-profile-avatar"
+                    >
                         {{ strtoupper(mb_substr($user->name, 0, 1)) }}
                     </a>
+
                 </div>
+
             </header>
 
-            <main class="flex-1 p-4 sm:p-6 lg:p-8">
+
+            {{-- ISI HALAMAN --}}
+
+            <main class="app-main">
+
                 {{ $slot ?? '' }}
+
                 @yield('content')
+
             </main>
+
         </div>
+
     </div>
 
 @else
 
-    {{-- ==================== BELUM LOGIN ==================== --}}
-    <div class="min-h-screen flex flex-col">
-        <header class="app-header flex items-center justify-between px-4 sm:px-8">
-            <div class="flex items-center gap-3 text-slate-900">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24"
-                     stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                          d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+    {{-- HALAMAN BELUM LOGIN --}}
+
+    <div class="app-guest-wrapper">
+
+        <header class="app-header app-guest-header">
+
+            <div class="app-guest-brand">
+
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="app-guest-logo"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.73z"
+                    />
+
                     <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+
                     <line x1="12" y1="22.08" x2="12" y2="12"/>
                 </svg>
-                <span class="font-bold">{{ config('app.name', 'SIAKAD') }}</span>
+
+                <span>
+                    {{ config('app.name', 'SIAKAD') }}
+                </span>
+
             </div>
 
+
             @if (Route::has('login'))
-                <a href="{{ route('login') }}"
-                   class="rounded-lg bg-[#0e203d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#243654] transition">
+
+                <a
+                    href="{{ route('login') }}"
+                    class="app-login-button"
+                >
                     Masuk
                 </a>
+
             @endif
+
         </header>
 
-        <main class="flex-1 p-4 sm:p-6 lg:p-8">
+
+        <main class="app-main">
+
             {{ $slot ?? '' }}
+
             @yield('content')
+
         </main>
+
     </div>
 
 @endauth
