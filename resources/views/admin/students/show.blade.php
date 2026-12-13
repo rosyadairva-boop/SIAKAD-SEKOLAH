@@ -1,3 +1,4 @@
+
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -671,7 +672,7 @@
 
                     <form method="POST"
                           action="{{ route('admin.students.destroy', $student->id) }}"
-                          onsubmit="return confirm('Yakin ingin menghapus data siswa ini? Tindakan ini tidak bisa dibatalkan.');">
+                          class="form-hapus-siswa">
                         @csrf
                         @method('DELETE')
 
@@ -685,4 +686,80 @@
 
         </div>
     </div>
+
+    {{-- SWEETALERT2 HAPUS SISWA --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const formHapus = document.querySelector('.form-hapus-siswa');
+
+            if (!formHapus) return;
+
+            formHapus.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                if (typeof Swal === 'undefined') {
+                    alert('SweetAlert2 belum dimuat. Periksa library SweetAlert2 pada layout.');
+                    return;
+                }
+
+                Swal.fire({
+                    title: 'Hapus Data Siswa?',
+                    text: 'Data siswa yang dihapus tidak dapat dikembalikan.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Ya, Hapus Siswa',
+                    cancelButtonText: 'Batal',
+
+                    showLoaderOnConfirm: true,
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    allowEscapeKey: () => !Swal.isLoading(),
+
+                    preConfirm: async () => {
+                        try {
+                            const response = await fetch(formHapus.action, {
+                                method: 'POST',
+                                body: new FormData(formHapus),
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                    'Accept': 'application/json'
+                                }
+                            });
+
+                            const data = await response.json();
+
+                            if (!response.ok || !data.success) {
+                                throw new Error(
+                                    data.message || 'Gagal menghapus data siswa.'
+                                );
+                            }
+
+                            return data;
+
+                        } catch (error) {
+                            Swal.showValidationMessage(error.message);
+                            return false;
+                        }
+                    }
+                }).then(async (hasil) => {
+                    if (hasil.isConfirmed && hasil.value) {
+
+                        await Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil!',
+                            text: 'Data siswa berhasil dihapus.',
+                            showConfirmButton: false,
+                            timer: 1500,
+                            timerProgressBar: false,
+                            allowOutsideClick: false,
+                            allowEscapeKey: false
+                        });
+
+                        window.location.href = "{{ route('admin.students.index') }}";
+                    }
+                });
+            });
+        });
+    </script>
 </x-app-layout>

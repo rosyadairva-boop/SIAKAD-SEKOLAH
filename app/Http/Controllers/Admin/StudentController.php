@@ -209,13 +209,42 @@ class StudentController extends Controller
             ->with('success', 'Data siswa berhasil diperbarui.');
     }
 
-    // 7. HAPUS DATA SISWA
+    // 7. MENONAKTIFKAN DATA SISWA (SOFT DELETE)
     public function destroy(Student $student)
     {
-        $student->delete();
+        try {
+            // Menonaktifkan siswa tanpa menghapus data secara permanen.
+            // Riwayat kelas dan nilai akademik tetap tersimpan.
+            $student->delete();
 
-        return redirect()->route('admin.students.index')
-            ->with('success', 'Data murid berhasil dihapus.');
+            // Respons JSON untuk proses AJAX
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Data siswa berhasil dinonaktifkan!',
+                ]);
+            }
+
+            // Respons biasa jika bukan AJAX
+            return redirect()->route('admin.students.index')
+                ->with('success', 'Data siswa berhasil dinonaktifkan.');
+
+        } catch (\Throwable $e) {
+
+            // Catat kesalahan untuk pemeriksaan
+            report($e);
+
+            // Respons JSON jika proses melalui AJAX
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Data siswa gagal dinonaktifkan.',
+                ], 500);
+            }
+
+            return redirect()->back()
+                ->with('error', 'Data siswa gagal dinonaktifkan.');
+        }
     }
 
     // 8. DOWNLOAD TEMPLATE IMPORT
