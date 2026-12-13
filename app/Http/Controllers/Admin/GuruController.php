@@ -44,7 +44,6 @@ class GuruController extends Controller
     // 3. DETAIL GURU
     public function show($id)
     {
-        // Jika halaman detail belum dibuat, arahkan ke halaman edit agar tidak error
         if (! view()->exists('admin.guru.show')) {
             return redirect()->route('admin.guru.edit', $id);
         }
@@ -55,13 +54,11 @@ class GuruController extends Controller
 
         $profil = $teacher->teacher;
 
-        // Gabungkan data profil dari tabel teachers agar bisa dipanggil langsung lewat $teacher
         $teacher->nip     = $profil->nip ?? '-';
         $teacher->phone   = $profil->phone ?? '-';
         $teacher->gender  = $profil->gender ?? '-';
         $teacher->address = $profil->address ?? '-';
 
-        // Ambil jadwal hanya jika relasi schedules() ada di model Teacher
         $teacher->schedules = ($profil && method_exists($profil, 'schedules'))
             ? $profil->schedules
             : collect();
@@ -159,7 +156,7 @@ class GuruController extends Controller
     }
 
     // 7. MENGHAPUS DATA GURU
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $user = User::where('role', 'guru')->findOrFail($id);
 
@@ -171,6 +168,15 @@ class GuruController extends Controller
             $user->delete();
         });
 
+        // Respons untuk permintaan AJAX
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Akun guru berhasil dihapus!',
+            ]);
+        }
+
+        // Respons biasa jika bukan AJAX
         return redirect()->route('admin.guru.index')
             ->with('success', 'Data guru berhasil dihapus!');
     }
@@ -349,7 +355,7 @@ class GuruController extends Controller
                         continue;
                     }
 
-                    // Hapus BOM (karakter tak terlihat dari Excel) di kolom pertama
+                    // Hapus BOM dari kolom pertama
                     $nip   = trim(preg_replace('/^\xEF\xBB\xBF/', '', $row[0]));
                     $nama  = trim($row[1]);
                     $email = trim($row[2]);
@@ -371,14 +377,16 @@ class GuruController extends Controller
                         ]
                     );
 
-                    // Lewati akun yang bukan guru (mis. admin dengan email sama)
+                    // Lewati akun yang bukan guru
                     if ($user->role !== 'guru') {
                         $dilewati++;
                         continue;
                     }
 
                     // Lewati jika NIP sudah dipakai guru lain
-                    if ($nipValue && Teacher::where('nip', $nipValue)->where('user_id', '!=', $user->id)->exists()) {
+                    if ($nipValue && Teacher::where('nip', $nipValue)
+                        ->where('user_id', '!=', $user->id)
+                        ->exists()) {
                         $dilewati++;
                         continue;
                     }
