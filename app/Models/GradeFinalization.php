@@ -16,6 +16,12 @@ class GradeFinalization extends Model
         'academic_year',
         'status',
         'finalized_at',
+
+        // Arsip identitas penandatangan
+        'principal_name',
+        'principal_nip',
+        'homeroom_teacher_name',
+        'homeroom_teacher_nip',
     ];
 
     protected function casts(): array
