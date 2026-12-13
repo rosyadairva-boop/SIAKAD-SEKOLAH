@@ -86,7 +86,7 @@
     {{-- BANNER SAMBUTAN (Mengikuti gaya banner guru) --}}
     <section
         class="relative min-h-[280px] rounded-2xl overflow-hidden bg-[#0f2447] shadow-md"
-        style="background-image: linear-gradient(90deg, rgba(10,28,58,0.95) 0%, rgba(10,28,58,0.72) 32%, rgba(10,28,58,0.15) 62%, rgba(10,28,58,0) 100%), url('{{ asset('images/foto_guru.jpeg') }}'); background-size: cover; background-position: center 35%;"
+                style="background-image: linear-gradient(90deg, #0e203d, #17305c, #234a7d);"
     >
         <div class="relative z-10 min-h-[280px] flex flex-col justify-between gap-4 p-7 md:p-10 md:flex-row md:items-center">
             <div class="max-w-lg text-white">
