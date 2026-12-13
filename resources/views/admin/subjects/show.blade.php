@@ -336,29 +336,29 @@
         </div>
 
         {{-- Tombol Aksi di Bawah --}}
-        <div class="subject-bottom-bar">
-            <a href="{{ route('admin.subjects.index') }}"
-               class="btn-detail-action btn-detail-back">
-                &larr; Kembali ke Data Mata Pelajaran
+        <div class="flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-3 mt-6 pt-5 border-t border-gray-100">
+            {{-- Tombol Kembali (Kiri) --}}
+            <a href="{{ route('admin.subjects.index') }}" 
+            class="inline-flex justify-center items-center px-5 py-2.5 bg-[#6b7280] hover:bg-[#4b5563] text-white text-xs font-bold rounded-[7px] transition">
+                Kembali
             </a>
 
-            <div class="subject-bottom-right">
-                <a href="{{ route('admin.subjects.edit', $subject->id) }}"
-                   class="btn-detail-action btn-detail-edit">
-                    Edit Mata Pelajaran
+            {{-- Kelompok Tombol Edit & Hapus (Kanan) --}}
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <a href="{{ route('admin.subjects.edit', $subject->id) }}" 
+                class="inline-flex justify-center items-center px-5 py-2.5 bg-[#facc15] hover:bg-[#eab308] text-[#713f12] text-xs font-bold rounded-[7px] transition">
+                    Edit Data
                 </a>
 
-                <form action="{{ route('admin.subjects.destroy', $subject->id) }}"
-                      method="POST"
-                      onsubmit="return confirm('Yakin ingin menghapus mata pelajaran {{ addslashes($subject->name) }}?');">
+                <form action="{{ route('admin.subjects.destroy', $subject->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?');" class="m-0">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn-detail-action btn-detail-delete">
+                    <button type="submit" 
+                            class="w-full inline-flex justify-center items-center px-5 py-2.5 bg-[#ef4444] hover:bg-[#dc2626] text-white text-xs font-bold rounded-[7px] transition">
                         Hapus
                     </button>
                 </form>
             </div>
         </div>
-
     </div>
 </x-app-layout>

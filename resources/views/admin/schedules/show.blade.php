@@ -6,7 +6,6 @@
     </x-slot>
 
     <style>
-
         .schedule-detail-container {
             max-width: 950px;
             margin: 0 auto;
@@ -77,6 +76,7 @@
         .schedule-detail-actions {
             display: flex;
             justify-content: flex-end;
+            align-items: center;
             gap: 10px;
             margin-top: 25px;
         }
@@ -88,12 +88,15 @@
             font-size: 13px;
             font-weight: bold;
             text-decoration: none;
+            border: none;
+            cursor: pointer;
             transition: 0.2s;
         }
 
         .schedule-btn-back {
             background: #6b7280;
             color: white;
+            margin-right: auto;
         }
 
         .schedule-btn-back:hover {
@@ -107,6 +110,15 @@
 
         .schedule-btn-edit:hover {
             background: #eab308;
+        }
+
+        .schedule-btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .schedule-btn-delete:hover {
+            background: #dc2626;
         }
 
         @media (max-width: 640px) {
@@ -128,9 +140,19 @@
 
             .schedule-detail-actions {
                 flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .schedule-btn-back {
+                margin-right: 0;
+            }
+
+            .schedule-detail-actions form {
+                width: 100%;
             }
 
             .schedule-detail-button {
+                width: 100%;
                 text-align: center;
             }
         }
@@ -153,28 +175,28 @@
                     <div class="schedule-info-item">
                         <span class="schedule-info-label">Kelas</span>
                         <div class="schedule-info-value">
-                            {{ $schedule->schoolClass->class_name }}
+                            {{ $schedule->schoolClass->class_name ?? ($schedule->class ?? '-') }}
                         </div>
                     </div>
 
                     <div class="schedule-info-item">
                         <span class="schedule-info-label">Mata Pelajaran</span>
                         <div class="schedule-info-value">
-                            {{ $schedule->subject->name }}
+                            {{ $schedule->subject->name ?? '-' }}
                         </div>
                     </div>
 
                     <div class="schedule-info-item">
                         <span class="schedule-info-label">Guru Pengajar</span>
                         <div class="schedule-info-value">
-                            {{ $schedule->teacher->name }}
+                            {{ $schedule->teacher->name ?? '-' }}
                         </div>
                     </div>
 
                     <div class="schedule-info-item">
                         <span class="schedule-info-label">Hari</span>
                         <div class="schedule-info-value">
-                            {{ $schedule->day }}
+                            {{ $schedule->day ?? '-' }}
                         </div>
                     </div>
 
@@ -207,6 +229,14 @@
                     class="schedule-detail-button schedule-btn-edit">
                     Edit Jadwal
                 </a>
+
+                <form action="{{ route('admin.schedules.destroy', $schedule->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus jadwal pelajaran ini?');" style="margin: 0;">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="schedule-detail-button schedule-btn-delete">
+                        Hapus Jadwal
+                    </button>
+                </form>
             </div>
 
         </div>
