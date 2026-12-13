@@ -38,4 +38,9 @@ class Teacher extends Model
     {
         return $this->hasMany(GradeFinalization::class, 'teacher_id');
     }
+
+    public function homeroomClasses(): HasMany
+    {
+        return $this->hasMany(SchoolClass::class, 'homeroom_teacher_id');
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SchoolClass extends Model
 {
@@ -38,5 +39,10 @@ class SchoolClass extends Model
     public function studentHistories(): HasMany
     {
         return $this->hasMany(StudentClassHistory::class, 'class_id');
+    }
+
+    public function homeroomTeacher(): BelongsTo
+    {
+        return $this->belongsTo(Teacher::class, 'homeroom_teacher_id');
     }
 }
