@@ -135,4 +135,55 @@ class StudentClassHistoryService
             ]);
         });
     }
+
+    public function synchronizeStatus(Student $student, string $newStatus): void
+    {
+        DB::transaction(function () use ($student, $newStatus) {
+            $student = Student::whereKey($student->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($student->status === $newStatus) {
+                return;
+            }
+
+            // Siswa yang sudah berhenti atau alumni tidak dapat
+            // diaktifkan kembali melalui form edit biasa.
+            if ($student->status !== 'aktif' && $newStatus === 'aktif') {
+                throw ValidationException::withMessages([
+                    'status' => 'Siswa yang sudah berhenti atau alumni memerlukan proses pendaftaran kembali.',
+                ]);
+            }
+
+            // Perubahan status antara berhenti dan alumni
+            // tidak dilakukan melalui form edit biasa.
+            if ($student->status !== 'aktif') {
+                throw ValidationException::withMessages([
+                    'status' => 'Status siswa yang sudah tidak aktif tidak dapat diubah melalui form edit.',
+                ]);
+            }
+
+            $class = SchoolClass::findOrFail($student->class_id);
+
+            $history = StudentClassHistory::where('student_id', $student->id)
+                ->where('class_id', $class->id)
+                ->where('academic_year', $class->academic_year)
+                ->where('status', 'berlangsung')
+                ->lockForUpdate()
+                ->first();
+
+            if (!$history) {
+                throw ValidationException::withMessages([
+                    'status' => 'Riwayat kelas aktif tidak ditemukan. Periksa riwayat siswa terlebih dahulu.',
+                ]);
+            }
+
+            $history->update([
+                'status' => $newStatus === 'berhenti'
+                    ? 'berhenti'
+                    : 'selesai',
+                'ended_at' => now()->toDateString(),
+            ]);
+        });
+    }
 }

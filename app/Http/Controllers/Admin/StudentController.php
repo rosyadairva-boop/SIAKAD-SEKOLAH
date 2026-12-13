@@ -70,7 +70,11 @@ class StudentController extends Controller
     {
         $student->load([
             'schoolClass',
-            'classHistories.schoolClass',
+            'classHistories' => function ($query) {
+                $query->with('schoolClass')
+                    ->orderByDesc('started_at')
+                    ->orderByDesc('id');
+            },
             'semesterGrades' => function ($query) {
                 $query->whereHas('finalization', function ($finalization) {
                     $finalization->where('status', 'finalized');
@@ -143,6 +147,11 @@ class StudentController extends Controller
 
                 $historyService->moveStudent($student, $destination);
             }
+
+            $historyService->synchronizeStatus(
+                $student,
+                $validated['status']
+            );
 
             $student->update($validated);
         });

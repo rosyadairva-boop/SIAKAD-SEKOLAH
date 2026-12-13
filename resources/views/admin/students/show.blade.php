@@ -116,6 +116,30 @@
             color: #64748b;
         }
 
+        .history-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .history-berlangsung {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .history-selesai {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .history-berhenti {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
         .semester-card {
             border: 1px solid #dbe3ef;
             border-radius: 10px;
@@ -323,13 +347,16 @@
 
             {{-- RIWAYAT KELAS --}}
             <div class="section-card">
-                <h2 class="section-title">Riwayat Kelas</h2>
-                <p class="section-description">
-                    Daftar riwayat kelas yang tercatat pada sistem.
-                </p>
+            <h2 class="section-title">Riwayat Kelas</h2>
+            <p class="section-description">
+                Daftar perjalanan akademik siswa berdasarkan tahun ajaran.
+                Riwayat terbaru ditampilkan terlebih dahulu.
+            </p>
 
+            <div class="history-list">
                 @forelse($student->classHistories as $history)
                     <div class="history-item">
+
                         <p class="history-heading">
                             {{ $history->grade_level }}
                             - {{ $history->schoolClass?->class_name ?? '-' }}
@@ -341,9 +368,33 @@
                         </p>
 
                         <p class="history-subtext">
-                            Status:
-                            {{ ucfirst($history->status) }}
+                            Mulai:
+                            {{ $history->started_at?->format('d-m-Y') ?? '-' }}
                         </p>
+
+                        <p class="history-subtext">
+                            Selesai:
+                            {{ $history->ended_at?->format('d-m-Y') ?? 'Masih berlangsung' }}
+                        </p>
+
+                        @if($history->status === 'berlangsung')
+                            <span class="history-status history-berlangsung">
+                                Sedang Berlangsung
+                            </span>
+                        @elseif($history->status === 'selesai')
+                            <span class="history-status history-selesai">
+                                Selesai
+                            </span>
+                        @elseif($history->status === 'berhenti')
+                            <span class="history-status history-berhenti">
+                                Berhenti
+                            </span>
+                        @else
+                            <span class="history-status">
+                                {{ ucfirst($history->status) }}
+                            </span>
+                        @endif
+
                     </div>
                 @empty
                     <div class="empty-state">
@@ -351,6 +402,7 @@
                     </div>
                 @endforelse
             </div>
+        </div>
 
             {{-- RIWAYAT NILAI --}}
             <div class="section-card">
