@@ -106,6 +106,21 @@ Route::middleware('auth')->group(function () {
             )->name('students.report.download');
 
             // Manajemen Siswa
+            // Halaman Siswa Aktif
+            Route::get('students/active', [StudentController::class, 'activeIndex'])
+                ->name('students.active');
+
+            Route::get('students/active/{year}', [StudentController::class, 'activeByYear'])
+                ->name('students.active.year');
+
+            // Halaman Data Alumni
+            Route::get('students/alumni', [StudentController::class, 'alumniIndex'])
+                ->name('students.alumni');
+
+            Route::get('students/alumni/{year}', [StudentController::class, 'alumniByYear'])
+                ->name('students.alumni.year');
+
+            // Resource siswa harus tetap setelah rute khusus
             Route::resource('students', StudentController::class);
 
             // Update tanggal riwayat kelas siswa

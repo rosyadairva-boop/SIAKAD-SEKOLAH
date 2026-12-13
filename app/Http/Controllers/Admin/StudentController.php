@@ -33,6 +33,121 @@ class StudentController extends Controller
         return view('admin.students.index', compact('students', 'classes'));
     }
 
+    // HALAMAN UTAMA SISWA AKTIF
+    public function activeIndex()
+    {
+        $students = Student::where('status', 'aktif')
+            ->with(['classHistories' => function ($query) {
+                $query->orderBy('id');
+            }])
+            ->get();
+
+        $years = $students
+            ->map(function ($student) {
+                return optional($student->classHistories->first())->academic_year;
+            })
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        return view('admin.students.active', compact('years'));
+    }
+
+    // DAFTAR SISWA BERDASARKAN ANGKATAN
+    public function activeByYear(Request $request, string $year)
+    {
+        // Ubah format URL 2026-2027 menjadi 2026/2027
+        $academicYear = str_replace('-', '/', $year);
+
+        $students = Student::with('schoolClass', 'classHistories')
+            ->where('status', 'aktif')
+            ->whereHas('classHistories', function ($query) use ($academicYear) {
+                $query->where('grade_level', 'X')
+                    ->where('academic_year', $academicYear);
+            })
+            ->when($request->search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nis', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.students.active-year', compact(
+            'students',
+            'year'
+        ));
+    }
+
+    // HALAMAN UTAMA DATA ALUMNI
+    public function alumniIndex()
+    {
+        $years = Student::where('status', 'alumni')
+            ->with('classHistories')
+            ->get()
+            ->map(function ($student) {
+                $history = $student->classHistories
+                    ->firstWhere('grade_level', 'XII');
+
+                if (!$history) {
+                    return null;
+                }
+
+                $parts = explode('/', $history->academic_year);
+
+                return isset($parts[1]) ? $parts[1] : null;
+            })
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        $undeterminedCount = Student::where('status', 'alumni')
+            ->whereDoesntHave('classHistories', function ($query) {
+                $query->where('grade_level', 'XII');
+            })
+            ->count();
+
+        return view('admin.students.alumni', compact(
+            'years',
+            'undeterminedCount'
+        ));
+    }
+
+    // DAFTAR ALUMNI BERDASARKAN TAHUN KELULUSAN
+    public function alumniByYear(Request $request, string $year)
+    {
+        $students = Student::with('schoolClass', 'classHistories')
+            ->where('status', 'alumni')
+            ->when($year === 'belum-ditentukan', function ($query) {
+                $query->whereDoesntHave('classHistories', function ($history) {
+                    $history->where('grade_level', 'XII');
+                });
+            }, function ($query) use ($year) {
+                $query->whereHas('classHistories', function ($history) use ($year) {
+                    $history->where('grade_level', 'XII')
+                        ->whereRaw(
+                            "SUBSTRING_INDEX(academic_year, '/', -1) = ?",
+                            [$year]
+                        );
+                });
+            })
+            ->when($request->search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nis', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.students.alumni-year', compact('students', 'year'));
+    }
+
     // 2. FORM TAMBAH SISWA
     public function create()
     {
