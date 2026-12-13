@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Models\StudentSemesterGrade;
+use App\Models\SchoolSetting;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
@@ -39,7 +40,7 @@ class StudentReportController extends Controller
                     ->where('academic_year', $academicYear);
             })
             ->with([
-                'finalization.schoolClass',
+                'finalization.schoolClass.homeroomTeacher',
                 'finalization.subject',
                 'finalization.teacher',
             ])
@@ -64,6 +65,14 @@ class StudentReportController extends Controller
             ->finalization
             ?->schoolClass;
 
+        // Ambil wali kelas berdasarkan kelas tersebut.
+        $homeroomTeacher = $schoolClass?->homeroomTeacher;
+
+        // Ambil data kepala sekolah dari pengaturan sekolah.
+        $schoolSetting = SchoolSetting::with('principal')->find(1);
+
+        $principal = $schoolSetting?->principal;
+
         // Buat dokumen PDF.
         $pdf = Pdf::loadView('admin.students.report-pdf', [
             'student' => $student,
@@ -71,6 +80,8 @@ class StudentReportController extends Controller
             'semester' => $semester,
             'academicYear' => $academicYear,
             'schoolClass' => $schoolClass,
+            'homeroomTeacher' => $homeroomTeacher,
+            'principal' => $principal,
         ])->setPaper('a4', 'portrait');
 
         $fileName = 'Rapor-' .

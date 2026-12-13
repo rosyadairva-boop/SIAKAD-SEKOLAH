@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\Admin\StudentReportController;
+use App\Http\Controllers\Admin\SchoolSettingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\KeluhanController; 
 use App\Http\Controllers\Admin\GuruController;
@@ -103,6 +104,17 @@ Route::middleware('auth')->group(function () {
 
             // Manajemen Siswa
             Route::resource('students', StudentController::class);
+
+            // Pengaturan Kepala Sekolah dan Wali Kelas
+            Route::get(
+                'school-settings',
+                [SchoolSettingController::class, 'index']
+            )->name('school-settings.index');
+
+            Route::put(
+                'school-settings',
+                [SchoolSettingController::class, 'update']
+            )->name('school-settings.update');
             
             // Manajemen Kelas
             Route::resource('classes', SchoolClassController::class);

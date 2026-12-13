@@ -14,6 +14,7 @@ class SchoolClass extends Model
         'class_name',
         'grade',
         'academic_year',
+        'homeroom_teacher_id'
     ];
 
     public function students(): HasMany
