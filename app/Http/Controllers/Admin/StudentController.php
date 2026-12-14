@@ -51,7 +51,9 @@ class StudentController extends Controller
             ->sort()
             ->values();
 
-        return view('admin.students.active', compact('years'));
+        $classes = SchoolClass::orderBy('class_name')->get();
+
+        return view('admin.students.active', compact('years', 'classes'));
     }
 
     // DAFTAR SISWA BERDASARKAN ANGKATAN
@@ -196,7 +198,7 @@ class StudentController extends Controller
             $historyService->createInitialHistory($student);
         });
 
-        return redirect()->route('admin.students.index')
+        return redirect()->route('admin.students.active')
             ->with('success', 'Data siswa berhasil ditambahkan.');
     }
 
@@ -486,20 +488,160 @@ class StudentController extends Controller
         }
     }
 
-    // 8. DOWNLOAD TEMPLATE IMPORT
+    // 8. DOWNLOAD TEMPLATE IMPORT    
     public function downloadTemplate()
     {
-        $callback = function () {
-            echo "\xEF\xBB\xBF";
-            echo "NIS;Nama Siswa;Jenis Kelamin (L/P);Tanggal Lahir (YYYY-MM-DD);Alamat\r\n";
-            echo "12345;Contoh Nama;L;2010-05-17;Jl. Contoh No. 1\r\n";
-        };
+        $xmlHead = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 
-        return response()->stream($callback, 200, [
-            'Content-Type' => 'text/csv; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="template_siswa_SIAKAD.csv"',
-        ]);
+        // Header kolom template
+        $headers = [
+            'NIS',
+            'Nama Siswa',
+            'Jenis Kelamin (L/P)',
+            'Tanggal Lahir (YYYY-MM-DD)',
+            'Alamat',
+        ];
+
+        // Membuat worksheet
+        $sheet = $xmlHead
+            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            . '<sheetViews>'
+            . '<sheetView workbookViewId="0">'
+            . '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>'
+            . '</sheetView>'
+            . '</sheetViews>'
+            . '<sheetFormatPr defaultRowHeight="22"/>'
+            . '<cols>'
+            . '<col min="1" max="1" width="20" customWidth="1"/>'
+            . '<col min="2" max="2" width="32" customWidth="1"/>'
+            . '<col min="3" max="3" width="25" customWidth="1"/>'
+            . '<col min="4" max="4" width="32" customWidth="1"/>'
+            . '<col min="5" max="5" width="45" customWidth="1"/>'
+            . '</cols>'
+            . '<sheetData>';
+
+        // Baris header
+        $sheet .= '<row r="1" ht="32" customHeight="1">';
+
+        foreach ($headers as $index => $header) {
+            $column = chr(65 + $index);
+
+            $sheet .= '<c r="' . $column . '1" s="1" t="inlineStr">'
+                . '<is><t xml:space="preserve">'
+                . htmlspecialchars($header, ENT_XML1 | ENT_QUOTES, 'UTF-8')
+                . '</t></is></c>';
+        }
+
+        $sheet .= '</row>';
+        $sheet .= '</sheetData>';
+
+        // Filter header
+        $sheet .= '<autoFilter ref="A1:E1"/>';
+
+        $sheet .= '</worksheet>';
+
+        // Struktur workbook
+        $contentTypes = $xmlHead
+            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            . '<Default Extension="xml" ContentType="application/xml"/>'
+            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+            . '</Types>';
+
+        $rootRels = $xmlHead
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+            . '</Relationships>';
+
+        $workbook = $xmlHead
+            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            . '<sheets><sheet name="Template Siswa" sheetId="1" r:id="rId1"/></sheets>'
+            . '</workbook>';
+
+        $workbookRels = $xmlHead
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+            . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+            . '</Relationships>';
+
+        // Desain Excel
+        $styles = $xmlHead
+            . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+
+            . '<fonts count="2">'
+            . '<font><sz val="11"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
+            . '</fonts>'
+
+            . '<fills count="3">'
+            . '<fill><patternFill patternType="none"/></fill>'
+            . '<fill><patternFill patternType="gray125"/></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FF1F3864"/><bgColor indexed="64"/></patternFill></fill>'
+            . '</fills>'
+
+            . '<borders count="2">'
+            . '<border><left/><right/><top/><bottom/><diagonal/></border>'
+            . '<border>'
+            . '<left style="thin"><color rgb="FFD9E2F3"/></left>'
+            . '<right style="thin"><color rgb="FFD9E2F3"/></right>'
+            . '<top style="thin"><color rgb="FFD9E2F3"/></top>'
+            . '<bottom style="thin"><color rgb="FFD9E2F3"/></bottom>'
+            . '<diagonal/>'
+            . '</border>'
+            . '</borders>'
+
+            . '<cellStyleXfs count="1">'
+            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>'
+            . '</cellStyleXfs>'
+
+            . '<cellXfs count="2">'
+            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+            . '<xf numFmtId="49" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'
+            . '<alignment horizontal="center" vertical="center" wrapText="1"/>'
+            . '</xf>'
+            . '</cellXfs>'
+
+            . '<cellStyles count="1">'
+            . '<cellStyle name="Normal" xfId="0" builtinId="0"/>'
+            . '</cellStyles>'
+
+            . '</styleSheet>';
+
+        // Membuat file XLSX
+        $tmp = sys_get_temp_dir()
+            . DIRECTORY_SEPARATOR
+            . 'template_siswa_' . uniqid() . '.xlsx';
+
+        $zip = new \ZipArchive();
+
+        if ($zip->open($tmp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            abort(500, 'Gagal membuat template Excel.');
+        }
+
+        $zip->addFromString('[Content_Types].xml', $contentTypes);
+        $zip->addFromString('_rels/.rels', $rootRels);
+        $zip->addFromString('xl/workbook.xml', $workbook);
+        $zip->addFromString('xl/_rels/workbook.xml.rels', $workbookRels);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $sheet);
+        $zip->addFromString('xl/styles.xml', $styles);
+
+        $zip->close();
+
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        return response()->download(
+            $tmp,
+            'template_siswa_SIAKAD.xlsx',
+            [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ]
+        )->deleteFileAfterSend(true);
     }
+
 
     // 9. IMPORT DATA SISWA
     public function import(Request $request)
@@ -556,7 +698,8 @@ class StudentController extends Controller
     // 10. EXPORT DATA SISWA KE EXCEL
     public function export()
     {
-        $students = Student::with('schoolClass')
+        $students = Student::where('status', 'aktif')
+            ->with('schoolClass')
             ->orderBy('name')
             ->get();
 
