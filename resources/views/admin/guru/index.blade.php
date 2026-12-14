@@ -5,13 +5,13 @@
         </h2>
     </x-slot>
 
-    <div class="py-8" x-data="{ importOpen: false }">
+    <div class="py-6 sm:py-8" x-data="{ importOpen: false }">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             {{-- 1. HERO BANNER --}}
             <div class="rounded-2xl bg-[#1f3057] p-6 text-white shadow-sm sm:p-8">
-                <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-                    <div class="flex items-center gap-5">
+                <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-center gap-4 sm:gap-5">
                         <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15">
                             <svg xmlns="http://www.w3.org/2000/svg"
                                  class="h-7 w-7 text-white"
@@ -38,9 +38,9 @@
                         </div>
                     </div>
 
-                    <div class="shrink-0">
+                    <div class="w-full shrink-0 sm:w-auto">
                         <a href="{{ route('admin.guru.create') }}"
-                           class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#1f3057] shadow-sm transition hover:bg-blue-50">
+                           class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#1f3057] shadow-sm transition hover:bg-blue-50 sm:w-auto">
                             <svg xmlns="http://www.w3.org/2000/svg"
                                  class="h-4 w-4"
                                  fill="none"
@@ -86,7 +86,7 @@
 
                     <form action="{{ route('admin.guru.index') }}"
                           method="GET"
-                          class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                          class="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
                         <input type="text"
                                name="search"
                                value="{{ request('search') }}"
@@ -94,13 +94,13 @@
                                class="w-full rounded-xl border-slate-300 px-4 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:w-72">
 
                         <button type="submit"
-                                class="rounded-xl bg-[#234a7d] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#1c3c66]">
+                                class="w-full rounded-xl bg-[#234a7d] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#1c3c66] sm:w-auto">
                             Cari
                         </button>
 
                         @if (request('search'))
                             <a href="{{ route('admin.guru.index') }}"
-                               class="rounded-xl border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                               class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-600 hover:bg-slate-50 sm:w-auto">
                                 Reset
                             </a>
                         @endif
@@ -112,40 +112,40 @@
                     <table class="min-w-full text-left text-sm">
                         <thead class="border-b border-slate-200 bg-slate-100 text-[#1f3057]">
                             <tr>
-                                <th class="w-16 px-6 py-4 text-center font-bold">No.</th>
-                                <th class="px-6 py-4 font-bold">NIP</th>
-                                <th class="px-6 py-4 font-bold">Nama Guru</th>
-                                <th class="px-6 py-4 font-bold">Email</th>
-                                <th class="w-40 px-6 py-4 text-center font-bold">Aksi</th>
+                                <th class="w-16 px-5 py-4 text-center font-bold">No.</th>
+                                <th class="px-5 py-4 font-bold">NIP</th>
+                                <th class="px-5 py-4 font-bold">Nama Guru</th>
+                                <th class="px-5 py-4 font-bold">Email</th>
+                                <th class="w-40 px-5 py-4 text-center font-bold">Aksi</th>
                             </tr>
                         </thead>
 
                         <tbody class="divide-y divide-slate-100 bg-white">
                             @forelse ($gurus as $guru)
                                 <tr class="transition hover:bg-slate-50">
-                                    <td class="px-6 py-4 text-center text-slate-500">
+                                    <td class="px-5 py-4 text-center text-slate-500">
                                         {{ $gurus->firstItem() + $loop->index }}
                                     </td>
 
-                                    <td class="whitespace-nowrap px-6 py-4">
+                                    <td class="whitespace-nowrap px-5 py-4">
                                         <span class="inline-flex rounded-lg border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#1f3057]">
                                             {{ $guru->teacher->nip ?? ($guru->nip ?? '-') }}
                                         </span>
                                     </td>
 
-                                    <td class="px-6 py-4">
+                                    <td class="whitespace-nowrap px-5 py-4">
                                         <div class="font-bold text-slate-800">{{ $guru->name }}</div>
                                         <div class="mt-0.5 text-xs text-slate-400">Akun Guru</div>
                                     </td>
 
-                                    <td class="px-6 py-4 text-slate-600">
+                                    <td class="whitespace-nowrap px-5 py-4 text-slate-600">
                                         {{ $guru->email }}
                                     </td>
 
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="whitespace-nowrap px-5 py-4 text-center">
                                         @if (\Illuminate\Support\Facades\Route::has('admin.guru.show'))
                                             <a href="{{ route('admin.guru.show', $guru->id) }}"
-                                               class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#234a7d] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#1c3c66]">
+                                               class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#234a7d] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#1c3c66]">
                                                 <svg xmlns="http://www.w3.org/2000/svg"
                                                      class="h-4 w-4"
                                                      fill="none"
@@ -168,7 +168,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-6 py-14 text-center">
+                                    <td colspan="5" class="px-5 py-14 text-center">
                                         <p class="font-bold text-slate-700">Belum ada data guru</p>
                                         <p class="mt-1 text-sm text-slate-500">
                                             Data guru yang terdaftar akan ditampilkan di sini.
@@ -196,10 +196,10 @@
                         </p>
                     </div>
 
-                    <div class="flex flex-wrap gap-3">
+                    <div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
                         <button type="button"
                                 @click="importOpen = true"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-[#1f3057] transition hover:bg-slate-100">
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-[#1f3057] transition hover:bg-slate-100 sm:w-auto">
                             <svg xmlns="http://www.w3.org/2000/svg"
                                  class="h-4 w-4"
                                  fill="none"
@@ -214,7 +214,7 @@
                         </button>
 
                         <a href="{{ route('admin.guru.export') }}"
-                           class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#234a7d] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1c3c66]">
+                           class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#234a7d] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1c3c66] sm:w-auto">
                             <svg xmlns="http://www.w3.org/2000/svg"
                                  class="h-4 w-4"
                                  fill="none"
@@ -308,4 +308,3 @@
         </div>
     </div>
 </x-app-layout>
-</q>

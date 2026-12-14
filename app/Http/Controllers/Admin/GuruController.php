@@ -243,12 +243,18 @@ class GuruController extends Controller
             'file.max' => 'Ukuran file maksimal 5 MB.',
         ]);
 
+        $import = new GuruImport();
+
         Excel::import(
-            new GuruImport(),
+            $import,
             $request->file('file')
         );
 
         return redirect()->route('admin.guru.index')
-            ->with('success', 'Data guru berhasil diimport!');
+            ->with(
+                'success',
+                $import->importedCount . ' data guru berhasil diimport!'
+            );
     }
+
 }
