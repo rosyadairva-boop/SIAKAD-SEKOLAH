@@ -37,9 +37,9 @@ class StudentImport implements ToCollection, WithHeadingRow
             }
 
             $nis = trim((string) ($row['nis'] ?? ''));
-            $name = trim((string) ($row['nama'] ?? ''));
-            $gender = strtoupper(trim((string) ($row['jenis_kelamin'] ?? '')));
-            $birthDate = $row['tanggal_lahir'] ?? null;
+            $name = trim((string) ($row['nama_siswa'] ?? ''));
+            $gender = strtoupper(trim((string) ($row['jenis_kelamin_l_p'] ?? '')));
+            $birthDate = $row['tanggal_lahir_yyyy_mm_dd'] ?? null;
             $address = trim((string) ($row['alamat'] ?? ''));
 
             // Mengubah tanggal Excel menjadi format YYYY-MM-DD.

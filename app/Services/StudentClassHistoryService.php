@@ -255,4 +255,88 @@ class StudentClassHistoryService
             ]);
         });
     }
+
+    /**
+     * Membuat riwayat kelas awal beberapa siswa sekaligus.
+     * Digunakan khusus untuk mempercepat proses import.
+     */
+    public function createInitialHistories(array $students): void
+    {
+        if (empty($students)) {
+            return;
+        }
+
+        $studentIds = collect($students)
+            ->pluck('id')
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($studentIds->isEmpty()) {
+            return;
+        }
+
+        $classIds = collect($students)
+            ->pluck('class_id')
+            ->unique();
+
+        if ($classIds->count() !== 1) {
+            throw new \InvalidArgumentException(
+                'Semua siswa harus berada pada kelas yang sama.'
+            );
+        }
+
+        $class = SchoolClass::findOrFail($classIds->first());
+
+        $existingIds = StudentClassHistory::whereIn(
+            'student_id',
+            $studentIds
+        )
+            ->where('class_id', $class->id)
+            ->where('academic_year', $class->academic_year)
+            ->pluck('student_id')
+            ->all();
+
+        $activeIds = StudentClassHistory::whereIn(
+            'student_id',
+            $studentIds
+        )
+            ->where('status', 'berlangsung')
+            ->pluck('student_id')
+            ->all();
+
+        $rows = [];
+        $timestamp = now();
+
+        foreach ($students as $student) {
+            if (
+                in_array($student->id, $existingIds) ||
+                in_array($student->id, $activeIds)
+            ) {
+                continue;
+            }
+
+            $historyStatus = match ($student->status) {
+                'berhenti' => 'berhenti',
+                'alumni' => 'selesai',
+                default => 'berlangsung',
+            };
+
+            $rows[] = [
+                'student_id' => $student->id,
+                'class_id' => $class->id,
+                'grade_level' => strtoupper(trim($class->grade)),
+                'academic_year' => $class->academic_year,
+                'status' => $historyStatus,
+                'started_at' => null,
+                'ended_at' => null,
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
+            ];
+        }
+
+        if (!empty($rows)) {
+            StudentClassHistory::insert($rows);
+        }
+    }
 }
