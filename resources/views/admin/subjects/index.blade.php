@@ -9,41 +9,40 @@
         .subject-container {
             max-width: 1150px;
             margin: auto;
-            padding: 28px 20px;
+            padding: 30px 20px;
         }
 
         .subject-card {
-            background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
-            padding: 28px;
-            border-radius: 14px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
             border: 1px solid #e2e8f0;
-            border-top: 3px solid #294b78;
-            box-shadow: 0 2px 10px rgba(15, 36, 71, 0.05);
+            border-top: 4px solid #294b78;
+            box-shadow: 0 3px 12px rgba(15, 36, 71, 0.06);
         }
 
-        .subject-header {
-            margin-bottom: 22px;
+        .subject-heading {
+            margin-bottom: 28px;
         }
 
-        .subject-header h2 {
+        .subject-heading h2 {
             color: #0f2447;
             font-size: 23px;
             font-weight: 700;
-            margin: 0 0 6px;
+            margin-bottom: 7px;
         }
 
-        .subject-header p {
+        .subject-heading p {
             color: #64748b;
-            font-size: 13.5px;
-            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
         }
 
         .subject-alert {
-            padding: 13px 16px;
-            margin-bottom: 18px;
-            border-radius: 8px;
-            font-size: 13.5px;
-            font-weight: 500;
+            padding: 14px 17px;
+            margin-bottom: 20px;
+            border-radius: 9px;
+            font-size: 14px;
         }
 
         .subject-alert.success {
@@ -58,170 +57,97 @@
             border: 1px solid #fecaca;
         }
 
-        .subject-toolbar {
+        .grade-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .grade-card {
+            display: block;
+            position: relative;
+            padding: 27px 24px;
+            background: linear-gradient(145deg, #ffffff, #f8faff);
+            border: 1px solid #dbe4f0;
+            border-radius: 14px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .grade-card:hover {
+            transform: translateY(-4px);
+            border-color: #294b78;
+            box-shadow: 0 9px 22px rgba(15, 36, 71, 0.10);
+        }
+
+        .grade-icon {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e8eef8;
+            color: #294b78;
+            border-radius: 13px;
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .grade-card h3 {
+            color: #0f2447;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .grade-card p {
+            color: #64748b;
+            font-size: 13.5px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .grade-count {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 12px;
+            background: #e8eef8;
+            color: #294b78;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .grade-link {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 14px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .subject-search {
-            display: flex;
-            gap: 8px;
-            flex: 1;
-            max-width: 480px;
-        }
-
-        .subject-search input {
-            width: 100%;
-            padding: 10px 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            outline: none;
-            font-size: 13.5px;
-            color: #1e293b;
-            background: #ffffff;
-            transition: 0.2s;
-        }
-
-        .subject-search input:focus {
-            border-color: #294b78;
-            box-shadow: 0 0 0 3px rgba(41, 75, 120, 0.12);
-        }
-
-        .subject-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 8px;
-            text-decoration: none;
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-            white-space: nowrap;
-        }
-
-        .subject-btn:hover {
-            opacity: 0.92;
-            transform: translateY(-1px);
-        }
-
-        .subject-btn.search {
-            background: #294b78;
-        }
-
-        .subject-btn.add {
-            background: #0f2447;
-        }
-
-        .subject-table-wrapper {
-            width: 100%;
-            overflow-x: auto;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            background: #ffffff;
-        }
-
-        .subject-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 650px;
-        }
-
-        .subject-table th {
-            background: #0f2447;
-            color: #ffffff;
-            padding: 14px 15px;
-            text-align: left;
-            font-size: 12.5px;
-            font-weight: 600;
-            letter-spacing: 0.03em;
-        }
-
-        .subject-table td {
-            padding: 14px 15px;
-            border-bottom: 1px solid #f1f5f9;
-            font-size: 13.5px;
-            color: #334155;
-            vertical-align: middle;
-        }
-
-        .subject-table tbody tr:hover {
-            background: #f8faff;
-        }
-
-        .subject-table tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .subject-code {
-            display: inline-block;
-            background: #e3ebf7;
+            margin-top: 22px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
             color: #294b78;
-            padding: 5px 10px;
-            border-radius: 6px;
+            font-size: 13.5px;
             font-weight: 700;
-            font-size: 12px;
         }
 
-        .subject-name-link {
-            color: #0f2447;
-            font-weight: 600;
-            text-decoration: none;
-            transition: color 0.15s ease;
+        @media (max-width: 800px) {
+            .grade-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
 
-        .subject-name-link:hover {
-            color: #294b78;
-            text-decoration: underline;
-        }
-
-        .subject-description {
-            max-width: 420px;
-            line-height: 1.55;
-            color: #64748b;
-        }
-
-        .subject-empty {
-            text-align: center !important;
-            padding: 36px 20px !important;
-            color: #64748b !important;
-            background: #f8faff;
-        }
-
-        .subject-pagination {
-            margin-top: 20px;
-        }
-
-        @media (max-width: 650px) {
+        @media (max-width: 550px) {
             .subject-container {
                 padding: 18px 12px;
             }
 
             .subject-card {
-                padding: 20px 16px;
+                padding: 21px 16px;
             }
 
-            .subject-header h2 {
-                font-size: 20px;
-            }
-
-            .subject-toolbar {
-                align-items: stretch;
-            }
-
-            .subject-search {
-                max-width: none;
-            }
-
-            .subject-btn.add {
-                width: 100%;
+            .grade-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -229,9 +155,12 @@
     <div class="subject-container">
         <div class="subject-card">
 
-            <div class="subject-header">
+            <div class="subject-heading">
                 <h2>Data Mata Pelajaran</h2>
-                <p>Klik nama mata pelajaran untuk melihat detail, jadwal pengajaran, serta opsi edit atau hapus.</p>
+                <p>
+                    Pilih tingkat kelas untuk melihat dan mengelola daftar
+                    mata pelajaran yang digunakan pada masing-masing tingkat.
+                </p>
             </div>
 
             @if(session('success'))
@@ -246,77 +175,41 @@
                 </div>
             @endif
 
-            <div class="subject-toolbar">
-                <form action="{{ route('admin.subjects.index') }}"
-                      method="GET"
-                      class="subject-search">
-                    <input
-                        type="text"
-                        name="search"
-                        placeholder="Cari kode atau nama mata pelajaran..."
-                        value="{{ request('search') }}"
-                    >
-                    <button type="submit" class="subject-btn search">
-                        Cari
-                    </button>
-                </form>
+            <div class="grade-grid">
 
-                <div>
-                    <a href="{{ route('admin.subjects.create') }}"
-                       class="subject-btn add">
-                        + Tambah Mata Pelajaran
+                @foreach([
+                    'X' => 'Kelas 10',
+                    'XI' => 'Kelas 11',
+                    'XII' => 'Kelas 12',
+                ] as $grade => $label)
+
+                    <a href="{{ route('admin.subjects.index', ['grade' => $grade]) }}"
+                       class="grade-card">
+
+                        <div class="grade-icon">
+                            {{ $grade }}
+                        </div>
+
+                        <h3>{{ $label }}</h3>
+
+                        <p>
+                            Kelola data mata pelajaran untuk seluruh kelas
+                            pada tingkat {{ $label }}.
+                        </p>
+
+                        <span class="grade-count">
+                            {{ $gradeCounts[$grade] ?? 0 }} Mata Pelajaran
+                        </span>
+
+                        <div class="grade-link">
+                            <span>Lihat Daftar Mata Pelajaran</span>
+                            <span>→</span>
+                        </div>
+
                     </a>
-                </div>
-            </div>
 
-            <div class="subject-table-wrapper">
-                <table class="subject-table">
-                    <thead>
-                        <tr>
-                            <th width="60">No</th>
-                            <th width="130">Kode</th>
-                            <th>Nama Mata Pelajaran</th>
-                            <th>Deskripsi</th>
-                        </tr>
-                    </thead>
+                @endforeach
 
-                    <tbody>
-                        @forelse($subjects as $subject)
-                            <tr>
-                                <td>{{ $loop->iteration + $subjects->firstItem() - 1 }}</td>
-
-                                <td>
-                                    <span class="subject-code">
-                                        {{ $subject->code }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <a href="{{ route('admin.subjects.show', $subject->id) }}"
-                                       class="subject-name-link">
-                                        {{ $subject->name }}
-                                    </a>
-                                </td>
-
-                                <td>
-                                    <div class="subject-description">
-                                        {{ $subject->description ?? '-' }}
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="subject-empty">
-                                    Belum ada data mata pelajaran.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="subject-pagination">
-                {{ $subjects->links() }}
             </div>
 
         </div>

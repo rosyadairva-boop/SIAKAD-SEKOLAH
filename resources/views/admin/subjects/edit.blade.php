@@ -1,7 +1,6 @@
-
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-slate-800 leading-tight">
             Edit Mata Pelajaran
         </h2>
     </x-slot>
@@ -10,27 +9,30 @@
         .subject-edit-container {
             max-width: 850px;
             margin: auto;
-            padding: 30px 20px;
+            padding: 28px 20px;
         }
 
         .subject-edit-card {
-            background: white;
+            background: #fff;
             padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            border-top: 3px solid #294b78;
+            box-shadow: 0 2px 10px rgba(15,36,71,.05);
         }
 
         .subject-edit-title {
-            color: #263b60;
+            color: #0f2447;
             font-size: 22px;
             font-weight: 700;
             margin-bottom: 8px;
         }
 
         .subject-edit-description {
-            color: #777;
-            font-size: 14px;
+            color: #64748b;
+            font-size: 13.5px;
             margin-bottom: 25px;
+            line-height: 1.6;
         }
 
         .subject-edit-group {
@@ -49,22 +51,28 @@
         .subject-edit-group textarea {
             width: 100%;
             padding: 12px 14px;
-            border: 1px solid #d5dce5;
-            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
             font-size: 14px;
-            outline: none;
-            transition: 0.2s;
+            color: #1e293b;
         }
 
         .subject-edit-group input:focus,
         .subject-edit-group textarea:focus {
-            border-color: #315b96;
-            box-shadow: 0 0 0 3px rgba(49, 91, 150, 0.1);
+            outline: none;
+            border-color: #294b78;
+            box-shadow: 0 0 0 3px rgba(41,75,120,.12);
+        }
+
+        .subject-edit-group input[readonly] {
+            background: #f1f5f9;
+            color: #294b78;
+            font-weight: 700;
         }
 
         .subject-edit-group textarea {
+            min-height: 110px;
             resize: vertical;
-            min-height: 120px;
         }
 
         .subject-edit-error {
@@ -82,21 +90,21 @@
 
         .subject-edit-btn {
             display: inline-flex;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
             padding: 11px 20px;
             border: none;
-            border-radius: 7px;
+            border-radius: 8px;
             color: white;
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
-            transition: 0.2s;
+            transition: .2s;
         }
 
         .subject-edit-btn:hover {
-            opacity: 0.88;
+            opacity: .9;
             transform: translateY(-1px);
         }
 
@@ -105,12 +113,12 @@
         }
 
         .subject-edit-btn.back {
-            background: #6c757d;
+            background: #64748b;
         }
 
-        @media (max-width: 600px) {
+        @media(max-width:600px) {
             .subject-edit-container {
-                padding: 20px 12px;
+                padding: 18px 12px;
             }
 
             .subject-edit-card {
@@ -135,12 +143,22 @@
             </h3>
 
             <p class="subject-edit-description">
-                Perbarui informasi mata pelajaran yang telah terdaftar dalam sistem akademik.
+                Perbarui informasi mata pelajaran yang telah terdaftar.
             </p>
 
-            <form action="{{ route('admin.subjects.update', $subject->id) }}" method="POST">
+            <form action="{{ route('admin.subjects.update', $subject->id) }}"
+                  method="POST">
                 @csrf
                 @method('PUT')
+
+                <div class="subject-edit-group">
+                    <label>Tingkat Kelas</label>
+                    <input
+                        type="text"
+                        value="Kelas {{ $subject->grade }}"
+                        readonly
+                    >
+                </div>
 
                 <div class="subject-edit-group">
                     <label for="code">Kode Mata Pelajaran</label>
@@ -189,7 +207,7 @@
                         Simpan Perubahan
                     </button>
 
-                    <a href="{{ route('admin.subjects.index') }}"
+                    <a href="{{ route('admin.subjects.index', ['grade' => $subject->grade]) }}"
                        class="subject-edit-btn back">
                         Kembali
                     </a>
