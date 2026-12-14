@@ -33,8 +33,7 @@
                                  viewBox="0 0 24 24"
                                  stroke="currentColor"
                                  stroke-width="1.7">
-                                <path stroke-linecap="round"
-                                      stroke-linejoin="round"
+                                <path stroke-linecap="round" stroke-linejoin="round"
                                       d="M17 20h5v-2a4 4 0 00-5-3.87M9 20H2v-2a4 4 0 015-3.87M16 3.13a4 4 0 010 7.75M8 3.13a4 4 0 000 7.75M12 14a4 4 0 100-8 4 4 0 000 8z"/>
                             </svg>
                         </div>
@@ -74,8 +73,7 @@
                                          fill="none"
                                          viewBox="0 0 24 24"
                                          stroke="currentColor">
-                                        <path stroke-linecap="round"
-                                              stroke-linejoin="round"
+                                        <path stroke-linecap="round" stroke-linejoin="round"
                                               stroke-width="2"
                                               d="M21 21l-5.2-5.2m2.2-5.3a7.5 7.5 0 11-15 0 7.5 7.5 0 0115 0z"/>
                                     </svg>
@@ -109,8 +107,7 @@
                                  viewBox="0 0 24 24"
                                  stroke="currentColor"
                                  stroke-width="2">
-                                <path stroke-linecap="round"
-                                      stroke-linejoin="round"
+                                <path stroke-linecap="round" stroke-linejoin="round"
                                       d="M12 4v16m8-8H4"/>
                             </svg>
                             Tambah Guru
@@ -118,47 +115,32 @@
                     </div>
 
                     {{-- JUDUL TABEL --}}
-                    <div class="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h3 class="text-lg font-bold text-[#1f3057]">
-                                Daftar Guru
-                            </h3>
-                            <p class="mt-1 text-sm text-slate-500">
-                                Pilih tombol Lihat Detail untuk membuka informasi guru.
-                            </p>
-                        </div>
+                    <div class="mt-8 mb-4">
+                        <h3 class="text-lg font-bold text-[#1f3057]">
+                            Daftar Guru
+                        </h3>
+                        <p class="mt-1 text-sm text-slate-500">
+                            Pilih tombol Lihat Detail untuk membuka informasi guru.
+                        </p>
                     </div>
 
                     {{-- TABEL --}}
                     <div class="overflow-hidden rounded-xl border border-slate-200">
                         <div class="overflow-x-auto">
                             <table class="min-w-full text-sm">
-
                                 <thead class="bg-[#1f3258] text-white">
                                     <tr>
-                                        <th class="w-16 px-5 py-4 text-center font-semibold">
-                                            No.
-                                        </th>
-                                        <th class="px-5 py-4 text-left font-semibold">
-                                            NIP
-                                        </th>
-                                        <th class="px-5 py-4 text-left font-semibold">
-                                            Nama Guru
-                                        </th>
-                                        <th class="px-5 py-4 text-left font-semibold">
-                                            Email
-                                        </th>
-                                        <th class="w-40 px-5 py-4 text-center font-semibold">
-                                            Aksi
-                                        </th>
+                                        <th class="w-16 px-5 py-4 text-center font-semibold">No.</th>
+                                        <th class="px-5 py-4 text-left font-semibold">NIP</th>
+                                        <th class="px-5 py-4 text-left font-semibold">Nama Guru</th>
+                                        <th class="px-5 py-4 text-left font-semibold">Email</th>
+                                        <th class="w-40 px-5 py-4 text-center font-semibold">Aksi</th>
                                     </tr>
                                 </thead>
 
                                 <tbody class="divide-y divide-slate-100 bg-white">
-
                                     @forelse ($gurus as $guru)
                                         <tr class="transition hover:bg-blue-50/50">
-
                                             <td class="px-5 py-5 text-center text-slate-500">
                                                 {{ $gurus->firstItem() + $loop->index }}
                                             </td>
@@ -183,49 +165,27 @@
                                             </td>
 
                                             <td class="px-5 py-5 text-center">
-                                                @if (\Illuminate\Support\Facades\Route::has('admin.guru.show'))
-                                                    <a href="{{ route('admin.guru.show', $guru->id) }}"
-                                                       class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#234a7d] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1c3c66]">
-                                                        <svg xmlns="http://www.w3.org/2000/svg"
-                                                             class="h-4 w-4"
-                                                             fill="none"
-                                                             viewBox="0 0 24 24"
-                                                             stroke="currentColor"
-                                                             stroke-width="2">
-                                                            <path stroke-linecap="round"
-                                                                  stroke-linejoin="round"
-                                                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                                            <path stroke-linecap="round"
-                                                                  stroke-linejoin="round"
-                                                                  d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/>
-                                                        </svg>
-                                                        Lihat Detail
-                                                    </a>
-                                                @else
-                                                    <span class="text-xs text-red-500">
-                                                        Route detail belum tersedia
-                                                    </span>
-                                                @endif
+                                                <a href="{{ route('admin.guru.show', $guru->id) }}"
+                                                   class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#234a7d] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1c3c66]">
+                                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                                         class="h-4 w-4"
+                                                         fill="none"
+                                                         viewBox="0 0 24 24"
+                                                         stroke="currentColor"
+                                                         stroke-width="2">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                              d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/>
+                                                    </svg>
+                                                    Lihat Detail
+                                                </a>
                                             </td>
-
                                         </tr>
                                     @empty
                                         <tr>
                                             <td colspan="5" class="px-5 py-14 text-center">
-                                                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-                                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                                         class="h-7 w-7"
-                                                         fill="none"
-                                                         viewBox="0 0 24 24"
-                                                         stroke="currentColor"
-                                                         stroke-width="1.7">
-                                                        <path stroke-linecap="round"
-                                                              stroke-linejoin="round"
-                                                              d="M17 20h5v-2a4 4 0 00-5-3.87M9 20H2v-2a4 4 0 015-3.87M16 3.13a4 4 0 010 7.75M8 3.13a4 4 0 000 7.75M12 14a4 4 0 100-8 4 4 0 000 8z"/>
-                                                    </svg>
-                                                </div>
-
-                                                <p class="mt-4 font-bold text-slate-700">
+                                                <p class="font-bold text-slate-700">
                                                     Belum ada data guru
                                                 </p>
                                                 <p class="mt-1 text-sm text-slate-500">
@@ -234,67 +194,83 @@
                                             </td>
                                         </tr>
                                     @endforelse
-
                                 </tbody>
                             </table>
                         </div>
                     </div>
 
                     {{-- PAGINATION --}}
-                    @if (method_exists($gurus, 'links'))
-                        <div class="mt-5">
-                            {{ $gurus->links() }}
-                        </div>
-                    @endif
+                    <div class="mt-5">
+                        {{ $gurus->links() }}
+                    </div>
 
-                    {{-- IMPORT DAN EXPORT --}}
-                    <div class="mt-8 flex flex-col gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-
-                        <div>
-                            <h3 class="font-bold text-[#1f3057]">
+                    {{-- PENGELOLAAN EXCEL --}}
+                    <div class="mt-13 border-t border-slate-200 pt-7">
+                        <div class="mb-5">
+                            <h3 class="text-lg font-bold text-[#1f3057]">
                                 Pengelolaan Data Guru
                             </h3>
-                            <p class="mt-1 text-xs text-slate-500">
-                                Import atau unduh data guru menggunakan Excel.
+                            <p class="mt-1 text-sm text-slate-500">
+                                Gunakan fitur berikut untuk mengelola data guru melalui file Excel.
                             </p>
                         </div>
 
-                        <div class="flex flex-wrap gap-3">
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
 
+                            {{-- DOWNLOAD TEMPLATE --}}
+                            <a href="{{ route('admin.guru.template') }}"
+                               class="flex items-center gap-4 rounded-xl border border-blue-200 bg-blue-50 p-5 transition hover:border-blue-400 hover:bg-blue-100">
+                                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                         class="h-6 w-6" fill="none"
+                                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                              d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-[#1f3057]">Download Template</p>
+                                    <p class="mt-1 text-xs text-slate-600">Unduh format Excel untuk pengisian data.</p>
+                                </div>
+                            </a>
+
+                            {{-- IMPORT --}}
                             <button type="button"
                                     @click="importOpen = true"
-                                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-bold text-[#1f3057] transition hover:bg-blue-100">
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                     class="h-5 w-5"
-                                     fill="none"
-                                     viewBox="0 0 24 24"
-                                     stroke="currentColor"
-                                     stroke-width="1.8">
-                                    <path stroke-linecap="round"
-                                          stroke-linejoin="round"
-                                          d="M12 16V4m0 0L8 8m4-4l4 4M4 14v4a2 2 0 002 2h12a2 2 0 002-2v-4"/>
-                                </svg>
-                                Import Excel
+                                    class="flex items-center gap-4 rounded-xl border border-green-200 bg-green-50 p-5 text-left transition hover:border-green-400 hover:bg-green-100">
+                                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-700 text-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                         class="h-6 w-6" fill="none"
+                                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                              d="M12 16V4m0 0L8 8m4-4l4 4M4 14v4a2 2 0 002 2h12a2 2 0 002-2v-4"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-green-900">Import Excel</p>
+                                    <p class="mt-1 text-xs text-slate-600">Tambahkan data guru dari file Excel.</p>
+                                </div>
                             </button>
 
+                            {{-- EXPORT --}}
                             <a href="{{ route('admin.guru.export') }}"
-                               class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#234a7d] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1c3c66]">
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                     class="h-5 w-5"
-                                     fill="none"
-                                     viewBox="0 0 24 24"
-                                     stroke="currentColor"
-                                     stroke-width="1.8">
-                                    <path stroke-linecap="round"
-                                          stroke-linejoin="round"
-                                          d="M12 4v12m0 0l-4-4m4 4l4-4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/>
-                                </svg>
-                                Export Excel
+                               class="flex items-center gap-4 rounded-xl border border-indigo-200 bg-indigo-50 p-5 transition hover:border-indigo-400 hover:bg-indigo-100">
+                                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-700 text-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                         class="h-6 w-6" fill="none"
+                                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                              d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-indigo-900">Export Excel</p>
+                                    <p class="mt-1 text-xs text-slate-600">Unduh seluruh data guru terdaftar.</p>
+                                </div>
                             </a>
 
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -313,9 +289,7 @@
                 <div class="bg-[#1f3258] px-6 py-5 text-white">
                     <div class="flex items-center justify-between gap-3">
                         <div>
-                            <h3 class="text-lg font-bold">
-                                Import Data Guru
-                            </h3>
+                            <h3 class="text-lg font-bold">Import Data Guru</h3>
                             <p class="mt-1 text-sm text-blue-100">
                                 Tambahkan beberapa data guru sekaligus.
                             </p>
@@ -333,22 +307,31 @@
                       action="{{ route('admin.guru.import') }}"
                       enctype="multipart/form-data"
                       class="space-y-5 p-6">
-
                     @csrf
 
                     <div class="rounded-xl border border-blue-100 bg-blue-50 p-4">
                         <p class="text-sm font-bold text-[#1f3057]">
-                            Sebelum melakukan import
+                            Petunjuk sebelum import
                         </p>
-                        <p class="mt-1 text-sm leading-relaxed text-slate-600">
-                            Pastikan file Excel menggunakan susunan kolom
-                            yang sesuai dengan format sistem.
+                        <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                            Gunakan template resmi dan isi data sesuai urutan kolom berikut:
                         </p>
 
-                        <a href="{{ route('admin.guru.export') }}"
-                           class="mt-3 inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:text-blue-900 hover:underline">
-                            Unduh Format Data Guru
-                            <span aria-hidden="true">→</span>
+                        <ol class="mt-3 list-decimal space-y-1 pl-5 text-sm font-medium text-slate-700">
+                            <li>Nama guru</li>
+                            <li>NIP</li>
+                            <li>Alamat email</li>
+                            <li>Password (minimal 6 karakter)</li>
+                        </ol>
+
+                        <p class="mt-3 text-xs leading-relaxed text-slate-500">
+                            NIP dan email harus unik. Jika terdapat data tidak valid atau duplikat,
+                            seluruh proses import dibatalkan.
+                        </p>
+
+                        <a href="{{ route('admin.guru.template') }}"
+                           class="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#234a7d] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1c3c66]">
+                            Download Template Excel
                         </a>
                     </div>
 
@@ -359,11 +342,12 @@
 
                         <input type="file"
                                name="file"
-                               accept=".csv,.xlsx,.xls"
+                               accept=".xlsx,.xls,.csv"
                                required
                                class="block w-full rounded-xl border border-slate-300 bg-white text-sm text-slate-600 file:mr-4 file:border-0 file:bg-blue-50 file:px-4 file:py-3 file:font-semibold file:text-[#1f3057] hover:file:bg-blue-100">
+
                         <p class="mt-2 text-xs text-slate-500">
-                            Format yang didukung: CSV dan Excel.
+                            Format: XLSX, XLS, atau CSV. Ukuran maksimal 5 MB.
                         </p>
                     </div>
 
@@ -379,10 +363,8 @@
                             Import Data Guru
                         </button>
                     </div>
-
                 </form>
             </div>
         </div>
-
     </div>
 </x-app-layout>

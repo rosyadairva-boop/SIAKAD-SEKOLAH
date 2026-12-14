@@ -89,7 +89,11 @@ Route::middleware('auth')->group(function () {
 
             // Export & Import Guru
             Route::get('guru/export', [GuruController::class, 'export'])->name('guru.export');
+            Route::get('guru/template', [GuruController::class, 'downloadTemplate'])->name('guru.template');
             Route::post('guru/import', [GuruController::class, 'import'])->name('guru.import');
+
+            Route::get('guru/template', [GuruController::class, 'downloadTemplate'])
+                ->name('guru.template');
 
             // Manajemen Guru
             Route::resource('guru', GuruController::class);
