@@ -52,63 +52,135 @@
         {{-- RINGKASAN AKADEMIK --}}
         <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-            {{-- JADWAL --}}
-            <div class="bg-gradient-to-r from-blue-50 to-white border border-blue-100 border-l-4 border-l-[#294b78] rounded-xl px-5 py-4 shadow-sm">
-                <div class="flex justify-between items-start">
-                    <p class="text-sm font-semibold text-slate-800">Jadwal Hari Ini</p>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#294b78]" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"
-                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="4" width="18" height="18" rx="2"/>
-                        <path d="M16 2v4M8 2v4M3 10h18"/>
-                        <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
-                    </svg>
-                </div>
-                <div class="mt-3 flex items-end justify-between gap-2">
-                    <p class="text-xl font-bold text-slate-800">-- <span class="text-sm font-normal text-slate-600">0 Jadwal</span></p>
-                    <a href="{{ route('guru.jadwal.index') }}" class="text-xs text-slate-600 hover:text-blue-700 hover:underline">
-                        Lihat detail jadwal
-                    </a>
-                </div>
+    {{-- JADWAL --}}
+    <div class="group relative overflow-hidden rounded-xl border border-slate-200 border-l-4 border-l-[#102747] bg-gradient-to-r from-slate-50 to-white px-5 py-4 shadow-sm
+                transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/15 hover:border-slate-300">
+
+        {{-- Dekorasi lingkaran + badge --}}
+        <div class="pointer-events-none absolute -right-[89px] -top-[89px] h-[178px] w-[178px]" aria-hidden="true">
+            <div class="absolute inset-0 rounded-full bg-slate-300"></div>
+            <div class="absolute inset-[10px] rounded-full bg-[#102747]"></div>
+            <div class="absolute inset-[36px] rounded-full bg-[#183968]"></div>
+            <div class="absolute inset-[60px] rounded-full bg-[#0b1d3f]"></div>
+        </div>
+        <span class="absolute right-3 top-3 z-10 rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+            Agenda
+        </span>
+
+        <div class="relative z-10">
+            <div class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-700 transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-6" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+<path d="M16 2v4M8 2v4M3 10h18"/>
+<path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+                </svg>
+                <p class="text-sm font-semibold text-slate-800">Jadwal Hari Ini</p>
             </div>
 
-            {{-- PRESENSI --}}
-            <div class="bg-gradient-to-r from-teal-50 to-white border border-teal-100 border-l-4 border-l-teal-600 rounded-xl px-5 py-4 shadow-sm">
-                <div class="flex justify-between items-start">
-                    <p class="text-sm font-semibold text-slate-800">Presensi Terisi</p>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-teal-700" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"
+            <p class="mt-3 text-2xl font-bold text-slate-900">-- <span class="text-lg font-bold">0 Jadwal</span></p>
+
+            <div class="mt-1 flex items-end justify-between gap-2">
+                <p class="text-xs text-slate-500">Tidak ada jadwal hari ini</p>
+                <a href="{{ route('guru.jadwal.index') }}"
+                   class="inline-flex items-center gap-1 text-xs font-semibold text-slate-800 transition-colors group-hover:text-blue-700">
+                    Lihat detail jadwal
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m9 11 3 3L22 4"/>
-                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
                     </svg>
-                </div>
-                <div class="mt-3 flex items-end justify-between gap-2">
-                    <p class="text-xl font-bold text-slate-800">-- <span class="text-sm font-normal text-slate-600">0 Kelas</span></p>
-                    <a href="{{ route('guru.absensi.index') }}" class="text-xs text-slate-600 hover:text-teal-700 hover:underline">
-                        Lihat detail presensi
-                    </a>
-                </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {{-- PRESENSI --}}
+    <div class="group relative overflow-hidden rounded-xl border border-slate-200 border-l-4 border-l-[#102747] bg-gradient-to-r from-slate-50 to-white px-5 py-4 shadow-sm
+                transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/15 hover:border-slate-300">
+
+        {{-- Dekorasi lingkaran + badge --}}
+        <div class="pointer-events-none absolute -right-[89px] -top-[89px] h-[178px] w-[178px]" aria-hidden="true">
+            <div class="absolute inset-0 rounded-full bg-slate-300"></div>
+            <div class="absolute inset-[10px] rounded-full bg-[#102747]"></div>
+            <div class="absolute inset-[36px] rounded-full bg-[#183968]"></div>
+            <div class="absolute inset-[60px] rounded-full bg-[#0b1d3f]"></div>
+        </div>
+        <span class="absolute right-3 top-3 z-10 rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+            Harian
+        </span>
+
+        <div class="relative z-10">
+            <div class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-700 transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-6" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 11 3 3L22 4"/>
+<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+                <p class="text-sm font-semibold text-slate-800">Presensi Terisi</p>
             </div>
 
-            {{-- NILAI --}}
-            <div class="bg-gradient-to-r from-indigo-50 to-white border border-indigo-100 border-l-4 border-l-indigo-500 rounded-xl px-5 py-4 shadow-sm">
-                <div class="flex justify-between items-start">
-                    <p class="text-sm font-semibold text-slate-800">Nilai Belum Final</p>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-indigo-700" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"
+            <p class="mt-3 text-2xl font-bold text-slate-900">-- <span class="text-lg font-bold">0 Kelas</span></p>
+
+            <div class="mt-1 flex items-end justify-between gap-2">
+                <p class="text-xs text-slate-500">Belum ada presensi terisi</p>
+                <a href="{{ route('guru.absensi.index') }}"
+                   class="inline-flex items-center gap-1 text-xs font-semibold text-slate-800 transition-colors group-hover:text-blue-700">
+                    Lihat detail presensi
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                        <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
                     </svg>
-                </div>
-                <div class="mt-3 flex items-end justify-between gap-2">
-                    <p class="text-xl font-bold text-slate-800">-- <span class="text-sm font-normal text-slate-600">0 Nilai</span></p>
-                    <a href="{{ route('guru.grades.index') }}" class="text-xs text-slate-600 hover:text-indigo-700 hover:underline">
-                        Lihat detail nilai
-                    </a>
-                </div>
+                </a>
             </div>
+        </div>
+    </div>
+
+    {{-- NILAI --}}
+    <div class="group relative overflow-hidden rounded-xl border border-slate-200 border-l-4 border-l-[#102747] bg-gradient-to-r from-slate-50 to-white px-5 py-4 shadow-sm
+                transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/15 hover:border-slate-300">
+
+        {{-- Dekorasi lingkaran + badge --}}
+        <div class="pointer-events-none absolute -right-[89px] -top-[89px] h-[178px] w-[178px]" aria-hidden="true">
+            <div class="absolute inset-0 rounded-full bg-slate-300"></div>
+            <div class="absolute inset-[10px] rounded-full bg-[#102747]"></div>
+            <div class="absolute inset-[36px] rounded-full bg-[#183968]"></div>
+            <div class="absolute inset-[60px] rounded-full bg-[#0b1d3f]"></div>
+        </div>
+        <span class="absolute right-3 top-3 z-10 rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+            Status
+        </span>
+
+        <div class="relative z-10">
+            <div class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-700 transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-6" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+<path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+                </svg>
+                <p class="text-sm font-semibold text-slate-800">Nilai Belum Final</p>
+            </div>
+
+            <p class="mt-3 text-2xl font-bold text-slate-900">-- <span class="text-lg font-bold">0 Nilai</span></p>
+
+            <div class="mt-1 flex items-end justify-between gap-2">
+                <p class="text-xs text-slate-500">Belum ada nilai terinput</p>
+                <a href="{{ route('guru.grades.index') }}"
+                   class="inline-flex items-center gap-1 text-xs font-semibold text-slate-800 transition-colors group-hover:text-blue-700">
+                    Lihat detail nilai
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
 
         </section>
 
@@ -184,7 +256,7 @@
             </div>
 
 
-                {{-- KALENDER AKADEMIK --}}
+            {{-- KALENDER AKADEMIK --}}
             <div>
                 @include('partials.kalender-akademik-guru')
             </div>
