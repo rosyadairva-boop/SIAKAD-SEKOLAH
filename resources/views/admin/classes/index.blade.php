@@ -1,185 +1,492 @@
 @php
-    $rt = fn (string $nama, $param = []) => \Illuminate\Support\Facades\Route::has($nama) ? route($nama, $param) : '#';
+    $rt = fn (string $nama, $param = []) =>
+        \Illuminate\Support\Facades\Route::has($nama)
+            ? route($nama, $param)
+            : '#';
 
-    $rExport   = $rt('admin.classes.export');
-    $rImport   = $rt('admin.classes.import');
-    $rTemplate = $rt('admin.classes.template') !== '#' ? $rt('admin.classes.template') : $rExport;
+    $rExport = $rt('admin.classes.export');
+    $rImport = $rt('admin.classes.import');
+
+    $rTemplate = $rt('admin.classes.template') !== '#'
+        ? $rt('admin.classes.template')
+        : $rExport;
 @endphp
 
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Data Kelas') }}
-        </h2>
+        <div>
+            <h2 class="font-bold text-xl text-[#1E325C] leading-tight">
+                Data Kelas
+            </h2>
+            <p class="text-sm text-gray-500 mt-1">
+                Kelola informasi dan daftar kelas dalam sistem akademik.
+            </p>
+        </div>
     </x-slot>
 
-    <div class="py-8" x-data="{ importOpen: false }">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-2xl p-6 sm:p-8">
+    <div class="py-8 bg-gray-50 min-h-screen"
+         x-data="{ importOpen: false }">
 
-                {{-- Judul & Deskripsi --}}
-                <h1 class="text-2xl font-extrabold text-[#1f3057]">Data Kelas</h1>
-                <p class="mt-1 text-sm text-slate-500">
-                    Kelola informasi dan daftar kelas dalam sistem informasi akademik.
-                </p>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-                @if (session('success'))
-                    <div class="mt-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-                        {{ session('success') }}
+            {{-- HEADER HALAMAN --}}
+            <div class="bg-gradient-to-r from-[#1E325C] to-[#304D7D]
+                        rounded-2xl shadow-lg p-6 sm:p-8 mb-7">
+
+                <div class="flex flex-col sm:flex-row sm:items-center
+                            sm:justify-between gap-5">
+
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-white/15
+                                    border border-white/20 flex items-center
+                                    justify-center text-white text-3xl">
+                            <span>▤</span>
+                        </div>
+
+                        <div>
+                            <p class="text-blue-100 text-sm font-medium">
+                                PENGELOLAAN AKADEMIK
+                            </p>
+
+                            <h1 class="text-2xl sm:text-3xl font-bold text-white mt-1">
+                                Data Kelas
+                            </h1>
+
+                            <p class="text-blue-100 text-sm mt-2">
+                                Informasi kelas dan wali kelas.
+                            </p>
+                        </div>
                     </div>
-                @endif
 
-                @if (session('error') || $errors->any())
-                    <div class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                        {{ session('error') ?? $errors->first() }}
-                    </div>
-                @endif
+                    <a href="{{ route('admin.classes.create') }}"
+                       class="inline-flex justify-center items-center gap-2
+                              px-6 py-3 rounded-xl bg-white text-[#1E325C]
+                              hover:bg-blue-50 font-bold text-sm
+                              shadow-sm transition">
+                        <span class="text-lg">+</span>
+                        Tambah Kelas
+                    </a>
+                </div>
+            </div>
 
-                {{-- Baris Pencarian & Tombol Aksi --}}
-                <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-                    <form action="{{ route('admin.classes.index') }}" method="GET" class="flex flex-wrap items-center gap-3">
-                        <input type="text"
-                               name="search"
-                               value="{{ request('search') }}"
-                               placeholder="Cari nama kelas atau wali kelas..."
-                               class="w-72 rounded-lg border-slate-300 text-sm shadow-sm focus:border-[#234a7d] focus:ring-[#234a7d]">
+            {{-- NOTIFIKASI --}}
+            @if (session('success'))
+                <div class="mb-6 rounded-xl border border-green-200
+                            bg-green-50 px-5 py-4 text-sm text-green-700">
+                    <span class="font-bold">Berhasil!</span>
+                    {{ session('success') }}
+                </div>
+            @endif
 
-                        <button type="submit"
-                                class="rounded-lg bg-[#234a7d] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1c3c66] transition">
-                            Cari
-                        </button>
+            @if (session('error') || $errors->any())
+                <div class="mb-6 rounded-xl border border-red-200
+                            bg-red-50 px-5 py-4 text-sm text-red-700">
+                    <span class="font-bold">Terjadi kesalahan!</span>
+                    {{ session('error') ?? $errors->first() }}
+                </div>
+            @endif
 
-                        @if (request('search'))
-                            <a href="{{ route('admin.classes.index') }}"
-                               class="text-sm text-slate-500 hover:text-slate-700 px-1">
-                                Reset
-                            </a>
-                        @endif
-                    </form>
+            {{-- KARTU TABEL --}}
+            <div class="bg-white rounded-2xl shadow-sm
+                        border border-gray-200 overflow-hidden">
 
-                    <div class="flex items-center gap-3">
-                        <a href="{{ route('admin.classes.create') }}"
-                           class="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800 transition">
-                            + Tambah Kelas
-                        </a>
+                {{-- JUDUL DAN PENCARIAN --}}
+                <div class="p-6 sm:p-7 border-b border-gray-200">
+
+                    <div class="flex flex-col lg:flex-row
+                                lg:items-center lg:justify-between gap-5">
+
+                        <div>
+                            <h2 class="text-lg font-bold text-[#1E325C]">
+                                Daftar Kelas
+                            </h2>
+
+                            <p class="text-sm text-gray-500 mt-1">
+                                Cari dan lihat informasi kelas yang terdaftar.
+                            </p>
+                        </div>
+
+                        <form action="{{ route('admin.classes.index') }}"
+                              method="GET"
+                              class="flex flex-col sm:flex-row gap-3">
+
+                            <input
+                                type="text"
+                                name="search"
+                                value="{{ request('search') }}"
+                                placeholder="Cari nama kelas atau wali kelas..."
+                                class="w-full sm:w-80 rounded-xl border-gray-300
+                                       focus:border-[#315B96] focus:ring
+                                       focus:ring-blue-100 text-sm py-3 px-4"
+                            >
+
+                            <div class="flex gap-2">
+                                <button type="submit"
+                                        class="flex-1 sm:flex-none px-5 py-3
+                                               rounded-xl bg-[#1E325C]
+                                               hover:bg-[#304D7D] text-white
+                                               text-sm font-bold transition">
+                                    Cari
+                                </button>
+
+                                @if (request('search'))
+                                    <a href="{{ route('admin.classes.index') }}"
+                                       class="inline-flex items-center justify-center
+                                              px-5 py-3 rounded-xl bg-gray-100
+                                              hover:bg-gray-200 text-gray-700
+                                              text-sm font-semibold transition">
+                                        Reset
+                                    </a>
+                                @endif
+                            </div>
+                        </form>
                     </div>
                 </div>
 
-                {{-- Tabel Data --}}
-                <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200">
+                {{-- TABEL DATA KELAS --}}
+                <div class="overflow-x-auto">
+
                     <table class="min-w-full text-sm">
-                        <thead class="bg-[#1f3258] text-white">
+
+                        <thead class="bg-[#F1F5FB]">
                             <tr>
-                                <th class="px-5 py-4 text-left font-semibold w-16">No</th>
-                                <th class="px-5 py-4 text-left font-semibold">Nama Kelas</th>
-                                <th class="px-5 py-4 text-left font-semibold">Wali Kelas</th>
-                                <th class="px-5 py-4 text-left font-semibold">Keterangan</th>
+                                <th class="px-6 py-4 text-left font-bold
+                                           text-[#1E325C] w-16">
+                                    No.
+                                </th>
+
+                                <th class="px-6 py-4 text-left font-bold
+                                           text-[#1E325C]">
+                                    Nama Kelas
+                                </th>
+
+                                <th class="px-6 py-4 text-left font-bold
+                                           text-[#1E325C]">
+                                    Wali Kelas
+                                </th>
+
+                                <th class="px-6 py-4 text-left font-bold
+                                           text-[#1E325C]">
+                                    Keterangan
+                                </th>
+
+                                <th class="px-6 py-4 text-center font-bold
+                                           text-[#1E325C] w-44">
+                                    Aksi
+                                </th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-200 bg-white">
+
+                        <tbody class="divide-y divide-gray-100 bg-white">
+
                             @forelse ($classes as $class)
+
                                 @php
-                                    $namaKelas = $class->name ?? $class->class_name ?? '-';
+                                    $namaKelas = $class->name
+                                        ?? $class->class_name
+                                        ?? '-';
+
                                     $detailUrl = \Illuminate\Support\Facades\Route::has('admin.classes.show')
                                         ? route('admin.classes.show', $class->id)
-                                        : '#';
+                                        : null;
                                 @endphp
-                                <tr class="hover:bg-slate-50">
-                                    <td class="px-5 py-4 text-slate-600">{{ $loop->iteration }}</td>
-                                    <td class="px-5 py-4 font-semibold">
-                                        <a href="{{ $detailUrl }}" class="rounded bg-blue-50 px-2.5 py-1 text-[13px] font-semibold text-[#1f3057] hover:bg-blue-100 transition">
+
+                                <tr class="hover:bg-blue-50/50 transition">
+
+                                    {{-- NOMOR --}}
+                                    <td class="px-6 py-5 text-gray-500">
+                                        {{ $loop->iteration }}
+                                    </td>
+
+                                    {{-- NAMA KELAS --}}
+                                    <td class="px-6 py-5">
+                                        <span class="inline-flex items-center
+                                                     px-3 py-1.5 rounded-lg
+                                                     bg-blue-50 text-[#1E325C]
+                                                     font-bold text-sm">
                                             {{ $namaKelas }}
-                                        </a>
+                                        </span>
                                     </td>
-                                    <td class="px-5 py-4 font-semibold text-[#1f3057]">
-                                        {{ $class->homeroomTeacher->name ?? $class->teacher_name ?? '-' }}
+
+                                    {{-- WALI KELAS --}}
+                                    <td class="px-6 py-5">
+                                        <span class="font-semibold text-gray-800">
+                                            {{ $class->homeroomTeacher->name
+                                                ?? $class->teacher_name
+                                                ?? '-' }}
+                                        </span>
                                     </td>
-                                    <td class="px-5 py-4 text-slate-600">{{ $class->description ?? '-' }}</td>
+
+                                    {{-- KETERANGAN --}}
+                                    <td class="px-6 py-5 text-gray-600">
+                                        {{ $class->description ?: '-' }}
+                                    </td>
+
+                                    {{-- AKSI --}}
+                                    <td class="px-6 py-5 text-center">
+
+                                        @if ($detailUrl)
+                                            <a href="{{ $detailUrl }}"
+                                                class="inline-flex items-center justify-center gap-2 whitespace-nowrap
+                                                    rounded-lg bg-[#234a7d] px-5 py-2.5
+                                                    text-sm font-semibold text-white
+                                                    shadow-sm transition duration-200
+                                                    hover:bg-[#1c3c66] hover:shadow-md">
+
+                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                    class="h-5 w-5 shrink-0"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round">
+                                                    <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/>
+                                                    <circle cx="12" cy="12" r="3"/>
+                                                </svg>
+
+                                                <span class="whitespace-nowrap">Lihat Detail</span>
+                                            </a>
+                                        @else
+                                            <span class="text-xs text-gray-400">
+                                                Detail belum tersedia
+                                            </span>
+                                        @endif
+
+                                    </td>
                                 </tr>
+
                             @empty
+
                                 <tr>
-                                    <td colspan="4" class="px-5 py-10 text-center text-slate-500">
-                                        Belum ada data kelas.
+                                    <td colspan="5" class="px-6 py-14 text-center">
+
+                                        <div class="flex flex-col items-center">
+
+                                            <div class="w-16 h-16 rounded-full
+                                                        bg-gray-100 flex items-center
+                                                        justify-center text-3xl">
+                                                📚
+                                            </div>
+
+                                            <h3 class="mt-4 text-base
+                                                       font-bold text-gray-700">
+                                                Belum Ada Data Kelas
+                                            </h3>
+
+                                            <p class="mt-1 text-sm text-gray-500">
+                                                Data kelas yang tersedia akan
+                                                ditampilkan di sini.
+                                            </p>
+
+                                            <a href="{{ route('admin.classes.create') }}"
+                                               class="mt-5 inline-flex items-center
+                                                      px-5 py-2.5 rounded-xl
+                                                      bg-[#1E325C] text-white
+                                                      hover:bg-[#304D7D]
+                                                      text-sm font-bold transition">
+                                                + Tambah Kelas
+                                            </a>
+
+                                        </div>
                                     </td>
                                 </tr>
+
                             @endforelse
+
                         </tbody>
                     </table>
                 </div>
-                
-                {{-- Export / Import di bawah tabel, kanan (seragam dengan Data Murid) --}}
-                <div class="mt-6 flex flex-wrap justify-end gap-4">
-                    <a href="{{ $rExport }}"
-                       class="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-slate-900 shadow-md ring-1 ring-slate-100 hover:bg-slate-50">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
-                            <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" stroke="#3b6fd8" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M12 4v10m0 0-3.5-3.5M12 14l3.5-3.5" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        Export Excel
-                    </a>
-                    <button type="button"
-                            @click="importOpen = true"
-                            class="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-slate-900 shadow-md ring-1 ring-slate-100 hover:bg-slate-50">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
-                            <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" stroke="#3b6fd8" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M12 14V4m0 0-3.5 3.5M12 4l3.5 3.5" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        Import Excel
-                    </button>
+
+                {{-- IMPORT DAN EXPORT --}}
+                <div class="px-6 py-5 sm:px-7 border-t border-gray-200
+                            bg-gray-50/70">
+
+                    <div class="flex flex-col sm:flex-row
+                                sm:items-center sm:justify-between gap-4">
+
+                        <div>
+                            <h3 class="text-sm font-bold text-[#1E325C]">
+                                Pengelolaan Data Kelas
+                            </h3>
+
+                            <p class="text-xs text-gray-500 mt-1">
+                                Import data dari Excel atau unduh data kelas.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+
+                            {{-- EXPORT --}}
+                            <a href="{{ $rExport }}"
+                               class="inline-flex items-center justify-center
+                                      gap-2 px-5 py-3 rounded-xl bg-white
+                                      border border-gray-200 shadow-sm
+                                      hover:bg-gray-100 text-gray-700
+                                      text-sm font-bold transition">
+
+                                <svg class="w-5 h-5" viewBox="0 0 24 24"
+                                     fill="none">
+                                    <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"
+                                          stroke="currentColor" stroke-width="2"
+                                          stroke-linecap="round"/>
+                                    <path d="M12 4v10m0 0-3.5-3.5M12 14l3.5-3.5"
+                                          stroke="currentColor" stroke-width="2"
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round"/>
+                                </svg>
+
+                                Export Excel
+                            </a>
+
+                            {{-- IMPORT --}}
+                            <button type="button"
+                                    @click="importOpen = true"
+                                    class="inline-flex items-center justify-center
+                                           gap-2 px-5 py-3 rounded-xl
+                                           bg-[#1E325C] hover:bg-[#304D7D]
+                                           text-white text-sm font-bold
+                                           shadow-sm transition">
+
+                                <svg class="w-5 h-5" viewBox="0 0 24 24"
+                                     fill="none">
+                                    <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"
+                                          stroke="currentColor" stroke-width="2"
+                                          stroke-linecap="round"/>
+                                    <path d="M12 14V4m0 0-3.5 3.5M12 4l3.5 3.5"
+                                          stroke="currentColor" stroke-width="2"
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round"/>
+                                </svg>
+
+                                Import Excel
+                            </button>
+
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        {{-- ===== Modal Import Data Kelas (seragam dengan Data Murid) ===== --}}
-        <div x-show="importOpen" x-cloak x-transition.opacity
-             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        {{-- MODAL IMPORT --}}
+        <div x-show="importOpen"
+             x-cloak
+             x-transition.opacity
+             class="fixed inset-0 z-50 flex items-center justify-center
+                    bg-slate-900/60 p-4"
              @keydown.escape.window="importOpen = false">
-            <div @click.outside="importOpen = false" class="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-xl">
-                <div class="bg-[#1f3258] px-6 py-4 text-white">
-                    <h3 class="font-semibold">Import Data Kelas</h3>
-                    <p class="mt-0.5 text-xs text-slate-200">Tambahkan banyak data kelas sekaligus menggunakan file Excel.</p>
+
+            <div @click.outside="importOpen = false"
+                 x-transition
+                 class="w-full max-w-2xl overflow-hidden
+                        rounded-2xl bg-white shadow-2xl">
+
+                {{-- HEADER MODAL --}}
+                <div class="bg-gradient-to-r from-[#1E325C] to-[#304D7D]
+                            px-6 py-5 text-white">
+
+                    <h3 class="text-lg font-bold">
+                        Import Data Kelas
+                    </h3>
+
+                    <p class="mt-1 text-sm text-blue-100">
+                        Tambahkan banyak data kelas sekaligus menggunakan file Excel.
+                    </p>
                 </div>
 
-                <form method="POST" action="{{ $rImport }}" enctype="multipart/form-data" class="space-y-5 p-6">
+                <form method="POST"
+                      action="{{ $rImport }}"
+                      enctype="multipart/form-data"
+                      class="space-y-6 p-6">
+
                     @csrf
 
-                    <div class="flex items-start justify-between gap-4">
+                    {{-- TEMPLATE --}}
+                    <div class="flex flex-col sm:flex-row
+                                sm:items-center sm:justify-between gap-4">
+
                         <div>
-                            <p class="text-sm font-semibold text-slate-800">Gunakan format template yang telah disediakan.</p>
-                            <p class="mt-1 text-xs text-slate-500">Format file: XLSX, XLS, atau CSV. Maksimal 5 MB.</p>
+                            <p class="text-sm font-bold text-gray-800">
+                                Gunakan template yang telah disediakan.
+                            </p>
+
+                            <p class="mt-1 text-xs text-gray-500">
+                                Format XLSX, XLS, atau CSV. Maksimal 5 MB.
+                            </p>
                         </div>
+
                         <a href="{{ $rTemplate }}"
-                           class="shrink-0 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-[#1f3057] hover:bg-blue-100">
-                            Download Template Excel
+                           class="inline-flex items-center justify-center
+                                  px-4 py-2.5 rounded-xl border
+                                  border-blue-200 bg-blue-50
+                                  text-[#1E325C] text-sm font-bold
+                                  hover:bg-blue-100 transition whitespace-nowrap">
+                            Download Template
                         </a>
                     </div>
 
+                    {{-- FILE --}}
                     <div>
-                        <label class="block text-sm font-semibold text-slate-800">File Data Kelas</label>
-                        <input type="file" name="file" accept=".xlsx,.xls,.csv" required
-                               class="mt-1.5 block w-full rounded-lg border border-slate-300 text-sm">
+                        <label for="file"
+                               class="block text-sm font-bold text-gray-700 mb-2">
+                            Pilih File Data Kelas
+                        </label>
+
+                        <input
+                            type="file"
+                            id="file"
+                            name="file"
+                            accept=".xlsx,.xls,.csv"
+                            required
+                            class="block w-full rounded-xl border
+                                   border-gray-300 text-sm text-gray-600
+                                   file:mr-4 file:py-3 file:px-4
+                                   file:rounded-l-xl file:border-0
+                                   file:bg-blue-50 file:text-[#1E325C]
+                                   file:font-bold hover:file:bg-blue-100"
+                        >
                     </div>
 
-                    <div class="rounded-lg border border-blue-100 bg-blue-50/70 p-4 text-xs text-slate-700">
-                        <p class="font-semibold text-[#1f3057]">Petunjuk pengisian template:</p>
-                        <ul class="mt-2 list-disc space-y-1 pl-5">
+                    {{-- PETUNJUK --}}
+                    <div class="rounded-xl border border-blue-100
+                                bg-blue-50/70 p-5">
+
+                        <h4 class="text-sm font-bold text-[#1E325C]">
+                            Petunjuk Pengisian Template
+                        </h4>
+
+                        <ul class="mt-3 list-disc space-y-2 pl-5
+                                   text-sm text-gray-600">
                             <li>Nama kelas wajib diisi dan tidak boleh duplikat.</li>
-                            <li>Kolom wali kelas dan keterangan bersifat opsional.</li>
+                            <li>Kolom wali kelas bersifat opsional.</li>
+                            <li>Kolom keterangan bersifat opsional.</li>
+                            <li>Pastikan format file sesuai dengan template.</li>
                         </ul>
                     </div>
 
-                    <div class="flex justify-end gap-3">
-                        <button type="button" @click="importOpen = false"
-                                class="rounded-lg bg-slate-100 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200">
+                    {{-- TOMBOL MODAL --}}
+                    <div class="flex flex-col-reverse sm:flex-row
+                                justify-end gap-3 pt-4 border-t border-gray-200">
+
+                        <button type="button"
+                                @click="importOpen = false"
+                                class="px-6 py-3 rounded-xl bg-gray-100
+                                       hover:bg-gray-200 text-gray-700
+                                       text-sm font-bold transition">
                             Batal
                         </button>
+
                         <button type="submit"
-                                class="rounded-lg bg-[#234a7d] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1c3c66]">
+                                class="px-6 py-3 rounded-xl bg-[#1E325C]
+                                       hover:bg-[#304D7D] text-white
+                                       text-sm font-bold transition">
                             Import Data Kelas
                         </button>
+
                     </div>
                 </form>
             </div>
         </div>
+
     </div>
 </x-app-layout>
