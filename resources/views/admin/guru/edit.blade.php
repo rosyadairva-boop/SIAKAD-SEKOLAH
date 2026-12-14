@@ -271,12 +271,12 @@
                                     flex flex-col-reverse sm:flex-row
                                     sm:justify-between gap-3">
 
-                            <a href="{{ route('admin.guru.show', $guru->teacher?->id ?? $guru->id) }}"
-                               class="inline-flex justify-center items-center
-                                      px-6 py-3 rounded-xl bg-gray-600
-                                      hover:bg-gray-700 text-white
-                                      font-bold text-sm transition">
-                                ← Kembali ke Detail Guru
+                            <a href="{{ route('admin.guru.show', $guru->id) }}"
+                                 class="inline-flex justify-center items-center
+                                    px-6 py-3 rounded-xl bg-gray-600
+                                    hover:bg-gray-700 text-white
+                                    font-bold text-sm transition">
+                                ← Kembali ke Profil Guru
                             </a>
 
                             <button type="submit"
