@@ -8,159 +8,285 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
-            <div class="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <p class="text-sm font-medium text-blue-700">
-                            Siswa Aktif / Angkatan {{ $year }}
-                        </p>
-                        <h1 class="mt-1 text-2xl font-extrabold text-[#1f3057]">
-                            Angkatan {{ $year }}
-                        </h1>
-                        <p class="mt-1 text-sm text-slate-500">
-                            Daftar siswa aktif pada angkatan ini.
-                        </p>
-                    </div>
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-                    <a href="{{ route('admin.students.active') }}"
-                       class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                        ← Kembali ke Angkatan
-                    </a>
-                </div>
+                {{-- HEADER HALAMAN --}}
+                <div class="relative overflow-hidden bg-[#1f3057] px-6 py-8 sm:px-9">
+                    <div class="relative z-10 flex flex-wrap items-center justify-between gap-5">
+                        <div>
+                            <span class="text-sm font-semibold text-blue-200">
+                                Siswa Aktif / Angkatan {{ $year }}
+                            </span>
 
-                <form method="GET"
-                      action="{{ route('admin.students.active.year', ['year' => $year]) }}"
-                      class="mt-7 flex flex-wrap gap-3">
-                    <input type="text"
-                           name="search"
-                           value="{{ request('search') }}"
-                           placeholder="Cari NIS atau nama siswa..."
-                           class="w-full max-w-md rounded-lg border-slate-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            <h1 class="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
+                                Angkatan {{ $year }}
+                            </h1>
 
-                    <button type="submit"
-                            class="rounded-lg bg-[#234a7d] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1c3c66]">
-                        Cari
-                    </button>
-
-                    @if (request('search'))
-                        <a href="{{ route('admin.students.active.year', ['year' => $year]) }}"
-                           class="rounded-lg bg-slate-100 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200">
-                            Reset
-                        </a>
-                    @endif
-                </form>
-
-                <form id="bulkStatusForm"
-                    action="{{ route('admin.students.bulk-status') }}"
-                    method="POST"
-                    class="mt-6 rounded-xl border border-blue-200 bg-blue-50 p-5"
-                    onsubmit="return confirm('Yakin ingin mengubah status siswa yang dipilih?')">
-                    @csrf
-                    @method('PATCH')
-
-                    <div class="flex flex-wrap items-end gap-4">
-                        <div class="flex-1">
-                            <label class="mb-2 block text-sm font-bold text-slate-700">
-                                Status Baru
-                            </label>
-
-                            <select name="status"
-                                    required
-                                    class="w-full rounded-lg border-slate-300 text-sm">
-                                <option value="">-- Pilih Status --</option>
-                                <option value="berhenti">Berhenti</option>
-                                <option value="alumni">Alumni</option>
-                            </select>
+                            <p class="mt-2 text-sm leading-7 text-slate-200">
+                                Daftar siswa aktif pada angkatan ini.
+                                Kelola data dan pantau informasi siswa melalui halaman ini.
+                            </p>
                         </div>
 
-                        <button type="submit"
-                                class="rounded-lg bg-[#234a7d] px-6 py-3 text-sm font-bold text-white hover:bg-[#1c3c66]">
-                            Terapkan Perubahan
-                        </button>
+                        <a href="{{ route('admin.students.active') }}"
+                           class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20">
+                            <span>←</span>
+                            Kembali ke Angkatan
+                        </a>
                     </div>
 
-                    <p class="mt-3 text-sm text-slate-600">
-                        Pilih satu atau beberapa siswa melalui checkbox pada tabel.
-                    </p>
-                </form>
-
-                <div class="mt-6 overflow-x-auto rounded-xl border border-slate-200">
-                    <table class="min-w-full text-sm">
-                        <thead class="bg-[#1f3258] text-white">
-                            <tr>
-                                <th class="px-5 py-4 text-center"><input type="checkbox" id="selectAllStudents" class="rounded border-slate-300"></th>
-                                <th class="px-5 py-4 text-left">No</th>
-                                <th class="px-5 py-4 text-left">NIS</th>
-                                <th class="px-5 py-4 text-left">Nama Siswa</th>
-                                <th class="px-5 py-4 text-left">Jenis Kelamin</th>
-                                <th class="px-5 py-4 text-left">Kelas Saat Ini</th>
-                                <th class="px-5 py-4 text-left">Detail</th>
-                            </tr>
-                        </thead>
-
-                        <tbody class="divide-y divide-slate-200">
-                            @forelse ($students as $student)
-                                <tr class="hover:bg-slate-50">
-                                    <td class="px-5 py-4 text-center">
-                                        <input type="checkbox"
-                                            name="student_ids[]"
-                                            value="{{ $student->id }}"
-                                            form="bulkStatusForm"
-                                            class="student-checkbox rounded border-slate-300">
-                                    </td>
-                                    <td class="px-5 py-4 text-slate-600">
-                                        {{ $students->firstItem() + $loop->index }}
-                                    </td>
-
-                                    <td class="px-5 py-4">
-                                        {{ $student->nis }}
-                                    </td>
-
-                                    <td class="px-5 py-4 font-semibold text-[#1f3057]">
-                                        {{ $student->name }}
-                                    </td>
-
-                                    <td class="px-5 py-4 text-slate-600">
-                                        {{ $student->gender === 'L' ? 'Laki-laki' : 'Perempuan' }}
-                                    </td>
-
-                                    <td class="px-5 py-4 text-slate-600">
-                                        {{ $student->schoolClass?->grade }}
-                                        {{ $student->schoolClass?->class_name }}
-                                    </td>
-
-                                    <td class="px-5 py-4">
-                                        <a href="{{ route('admin.students.show', $student->id) }}"
-                                           class="font-semibold text-blue-700 hover:underline">
-                                            Lihat Detail →
-                                        </a>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="px-5 py-10 text-center text-slate-500">
-                                        Tidak ada siswa aktif pada angkatan ini.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                    <div class="pointer-events-none absolute -right-12 -top-24 h-64 w-64 rounded-full border-[30px] border-white/5"></div>
+                    <div class="pointer-events-none absolute -bottom-32 right-32 h-56 w-56 rounded-full border-[25px] border-white/5"></div>
                 </div>
 
-                <div class="mt-5">
-                    {{ $students->links() }}
-                </div>
+                <div class="p-6 sm:p-8">
 
+                    {{-- NOTIFIKASI --}}
+                    @if (session('success'))
+                        <div class="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
+                    @if (session('error'))
+                        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+
+                    {{-- PENCARIAN --}}
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6">
+                        <div class="mb-4">
+                            <h2 class="font-bold text-[#1f3057]">
+                                Cari Data Siswa
+                            </h2>
+                            <p class="mt-1 text-sm text-slate-500">
+                                Masukkan NIS atau nama siswa untuk menemukan data.
+                            </p>
+                        </div>
+
+                        <form method="GET"
+                              action="{{ route('admin.students.active.year', ['year' => $year]) }}"
+                              class="flex flex-col gap-3 sm:flex-row">
+
+                            <input type="text"
+                                   name="search"
+                                   value="{{ request('search') }}"
+                                   placeholder="Cari NIS atau nama siswa..."
+                                   class="min-h-[48px] w-full rounded-xl border-slate-300 px-4 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+
+                            <div class="flex gap-3">
+                                <button type="submit"
+                                        class="min-h-[48px] rounded-xl bg-[#234a7d] px-7 text-sm font-bold text-white transition hover:bg-[#1c3c66]">
+                                    Cari
+                                </button>
+
+                                @if (request('search'))
+                                    <a href="{{ route('admin.students.active.year', ['year' => $year]) }}"
+                                       class="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-sm font-bold text-slate-700 transition hover:bg-slate-100">
+                                        Reset
+                                    </a>
+                                @endif
+                            </div>
+                        </form>
+                    </div>
+
+                    {{-- PERUBAHAN STATUS MASSAL --}}
+                    <form id="bulkStatusForm"
+                          action="{{ route('admin.students.bulk-status') }}"
+                          method="POST"
+                          class="mt-6 rounded-2xl border border-blue-200 bg-blue-50/60 p-5 sm:p-6"
+                          onsubmit="return confirm('Yakin ingin mengubah status siswa yang dipilih?')">
+                        @csrf
+                        @method('PATCH')
+
+                        <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                            <div class="flex-1">
+                                <h2 class="font-bold text-[#1f3057]">
+                                    Pengelolaan Status Siswa
+                                </h2>
+
+                                <p class="mt-1 text-sm leading-6 text-slate-600">
+                                    Pilih satu atau beberapa siswa melalui checkbox pada tabel,
+                                    kemudian tentukan status barunya.
+                                </p>
+
+                                <div class="mt-4 max-w-md">
+                                    <label class="mb-2 block text-sm font-semibold text-slate-700">
+                                        Status Baru
+                                    </label>
+
+                                    <select name="status"
+                                            required
+                                            class="min-h-[48px] w-full rounded-xl border-slate-300 bg-white px-4 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                        <option value="">-- Pilih Status --</option>
+                                        <option value="berhenti">Berhenti</option>
+                                        <option value="alumni">Alumni</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit"
+                                    class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#234a7d] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1c3c66]">
+                                Terapkan Perubahan
+                                <span aria-hidden="true">→</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    {{-- DAFTAR SISWA --}}
+                    <div class="mt-9">
+
+                        <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+                            <div>
+                                <h2 class="text-xl font-extrabold text-[#1f3057]">
+                                    Daftar Siswa
+                                </h2>
+
+                                <p class="mt-1 text-sm text-slate-500">
+                                    Informasi siswa aktif angkatan {{ $year }}.
+                                </p>
+                            </div>
+
+                            <span class="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700">
+                                Angkatan {{ $year }}
+                            </span>
+                        </div>
+
+                        <div class="overflow-hidden rounded-2xl border border-slate-200">
+
+                            <div class="overflow-x-auto">
+                                <table class="min-w-[900px] w-full text-sm">
+                                    <thead class="bg-[#1f3057] text-white">
+                                        <tr>
+                                            <th class="w-14 px-4 py-4 text-center">
+                                                <input type="checkbox"
+                                                       id="selectAllStudents"
+                                                       aria-label="Pilih semua siswa"
+                                                       class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                            </th>
+
+                                            <th class="w-16 px-4 py-4 text-left font-bold">
+                                                No
+                                            </th>
+
+                                            <th class="px-5 py-4 text-left font-bold">
+                                                NIS
+                                            </th>
+
+                                            <th class="px-5 py-4 text-left font-bold">
+                                                Nama Siswa
+                                            </th>
+
+                                            <th class="px-5 py-4 text-left font-bold">
+                                                Jenis Kelamin
+                                            </th>
+
+                                            <th class="px-5 py-4 text-left font-bold">
+                                                Kelas Saat Ini
+                                            </th>
+
+                                            <th class="px-5 py-4 text-center font-bold">
+                                                Detail
+                                            </th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody class="divide-y divide-slate-100 bg-white">
+                                        @forelse ($students as $student)
+                                            <tr class="transition hover:bg-blue-50/50">
+
+                                                <td class="px-4 py-4 text-center">
+                                                    <input type="checkbox"
+                                                           name="student_ids[]"
+                                                           value="{{ $student->id }}"
+                                                           form="bulkStatusForm"
+                                                           class="student-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                                </td>
+
+                                                <td class="px-4 py-4 text-slate-500">
+                                                    {{ $students->firstItem() + $loop->index }}
+                                                </td>
+
+                                                <td class="px-5 py-4 font-medium text-slate-700">
+                                                    {{ $student->nis }}
+                                                </td>
+
+                                                <td class="px-5 py-4">
+                                                    <span class="font-bold text-[#1f3057]">
+                                                        {{ $student->name }}
+                                                    </span>
+                                                </td>
+
+                                                <td class="px-5 py-4 text-slate-600">
+                                                    {{ $student->gender === 'L' ? 'Laki-laki' : 'Perempuan' }}
+                                                </td>
+
+                                                <td class="px-5 py-4">
+                                                    <span class="inline-flex rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
+                                                        {{ $student->schoolClass?->grade }}
+                                                        {{ $student->schoolClass?->class_name }}
+                                                    </span>
+                                                </td>
+
+                                                <td class="px-5 py-4 text-center">
+                                                    <a href="{{ route('admin.students.show', $student->id) }}"
+                                                       class="inline-flex items-center justify-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 font-bold text-blue-700 transition hover:border-blue-400 hover:bg-blue-100">
+                                                        Lihat Detail
+                                                        <span aria-hidden="true">→</span>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="7" class="px-5 py-14 text-center">
+                                                    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                                             class="h-7 w-7"
+                                                             fill="none"
+                                                             viewBox="0 0 24 24"
+                                                             stroke="currentColor"
+                                                             stroke-width="1.8">
+                                                            <path stroke-linecap="round"
+                                                                  stroke-linejoin="round"
+                                                                  d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
+                                                        </svg>
+                                                    </div>
+
+                                                    <h3 class="mt-4 font-bold text-slate-700">
+                                                        Tidak Ada Data Siswa
+                                                    </h3>
+
+                                                    <p class="mt-2 text-sm text-slate-500">
+                                                        Tidak ada siswa aktif pada angkatan ini.
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        {{-- PAGINATION --}}
+                        <div class="mt-6">
+                            {{ $students->links() }}
+                        </div>
+
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
+    {{-- SCRIPT CHECKBOX --}}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const selectAll = document.getElementById('selectAllStudents');
             const checkboxes = document.querySelectorAll('.student-checkbox');
+            const bulkStatusForm = document.getElementById('bulkStatusForm');
 
             selectAll?.addEventListener('change', function () {
                 checkboxes.forEach(function (checkbox) {
@@ -176,13 +302,12 @@
                 });
             });
 
-            document.getElementById('bulkStatusForm')
-                ?.addEventListener('submit', function (event) {
-                    if (![...checkboxes].some(item => item.checked)) {
-                        event.preventDefault();
-                        alert('Pilih minimal satu siswa terlebih dahulu.');
-                    }
-                });
+            bulkStatusForm?.addEventListener('submit', function (event) {
+                if (![...checkboxes].some(item => item.checked)) {
+                    event.preventDefault();
+                    alert('Pilih minimal satu siswa terlebih dahulu.');
+                }
+            });
         });
     </script>
 </x-app-layout>

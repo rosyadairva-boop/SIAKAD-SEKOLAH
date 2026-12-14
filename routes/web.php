@@ -167,6 +167,15 @@ Route::middleware('auth')->group(function () {
                 ->name('kenaikan-kelas.store');
 
             // Manajemen Mata Pelajaran
+            Route::get('subjects/{grade}/export', [SubjectController::class, 'export'])
+                ->name('subjects.export');
+
+            Route::get('subjects/{grade}/template', [SubjectController::class, 'downloadTemplate'])
+                ->name('subjects.template');
+
+            Route::post('subjects/{grade}/import', [SubjectController::class, 'import'])
+                ->name('subjects.import');
+
             Route::resource('subjects', SubjectController::class);
 
             // Manajemen Jadwal

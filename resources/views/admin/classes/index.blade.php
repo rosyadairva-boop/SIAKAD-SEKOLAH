@@ -182,9 +182,12 @@
                             @forelse ($classes as $class)
 
                                 @php
-                                    $namaKelas = $class->name
-                                        ?? $class->class_name
-                                        ?? '-';
+                                    $tingkat = trim((string) ($class->grade ?? ''));
+                                    $namaRuang = trim((string) ($class->class_name ?? $class->name ?? ''));
+
+                                    $namaKelas = $tingkat !== ''
+                                        ? $tingkat . ' - ' . ($namaRuang !== '' ? $namaRuang : '-')
+                                        : ($namaRuang !== '' ? $namaRuang : '-');
 
                                     $detailUrl = \Illuminate\Support\Facades\Route::has('admin.classes.show')
                                         ? route('admin.classes.show', $class->id)

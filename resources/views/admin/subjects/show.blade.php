@@ -1,223 +1,389 @@
+{{-- resources/views/admin/subjects/show.blade.php --}}
+
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Detail Mata Pelajaran
-        </h2>
+        <div>
+            <h2 class="text-xl font-bold text-slate-800">
+                Detail Mata Pelajaran
+            </h2>
+            <p class="mt-1 text-sm text-slate-500">
+                Informasi dan jadwal pengajaran mata pelajaran
+            </p>
+        </div>
     </x-slot>
 
     <style>
-        .subject-detail-container {
-            max-width: 950px;
+        .detail-container {
+            max-width: 1100px;
             margin: auto;
-            padding: 28px 20px;
+            padding: 30px 24px;
         }
 
-        .subject-detail-card {
-            background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
-            padding: 28px;
-            border-radius: 14px;
-            border: 1px solid #e2e8f0;
-            border-top: 3px solid #294b78;
-            box-shadow: 0 2px 10px rgba(15, 36, 71, 0.05);
-            margin-bottom: 22px;
+        /* HEADER */
+        .detail-hero {
+            position: relative;
+            overflow: hidden;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-radius: 17px;
+            background: linear-gradient(120deg, #172b4d, #294b78);
+            color: white;
+            box-shadow: 0 7px 20px rgba(15,36,71,.12);
         }
 
-        .subject-detail-title {
-            color: #0f2447;
-            font-size: 21px;
+        .detail-hero::after {
+            content: "";
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            border: 30px solid rgba(255,255,255,.07);
+            border-radius: 50%;
+            right: -40px;
+            top: -85px;
+        }
+
+        .detail-hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .detail-hero-label {
+            display: inline-flex;
+            padding: 6px 12px;
+            margin-bottom: 14px;
+            background: rgba(255,255,255,.14);
+            border-radius: 30px;
+            color: #e2eaf7;
+            font-size: 12px;
             font-weight: 700;
-            margin-bottom: 6px;
+            letter-spacing: .4px;
         }
 
-        .subject-detail-subtitle {
-            color: #64748b;
-            font-size: 13.5px;
+        .detail-hero h3 {
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 9px;
+        }
+
+        .detail-hero p {
+            max-width: 700px;
+            color: #d5dfed;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* CARD */
+        .detail-card {
+            padding: 27px;
             margin-bottom: 22px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(15,36,71,.05);
         }
 
+        .detail-card-heading {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 23px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #e9eef5;
+        }
+
+        .detail-card-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: #eaf0f8;
+            color: #294b78;
+            font-size: 21px;
+        }
+
+        .detail-card-heading h4 {
+            color: #172b4d;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .detail-card-heading p {
+            margin-top: 4px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* INFORMASI MAPEL */
         .subject-info-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
         }
 
         .subject-info-item {
-            background: linear-gradient(90deg, #f0f6ff 0%, #ffffff 100%);
-            padding: 16px 18px;
-            border-radius: 10px;
-            border: 1px solid #dbeafe;
-            border-left: 4px solid #294b78;
+            padding: 19px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            transition: border-color .2s ease;
+        }
+
+        .subject-info-item:hover {
+            border-color: #b9c9df;
         }
 
         .subject-info-item.full {
             grid-column: 1 / -1;
-            background: #f8fafc;
-            border-color: #e2e8f0;
-            border-left-color: #475569;
         }
 
         .subject-info-label {
             display: block;
+            margin-bottom: 9px;
             color: #64748b;
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 11px;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
-            margin-bottom: 8px;
+            letter-spacing: .6px;
         }
 
         .subject-info-value {
-            color: #0f2447;
+            color: #172b4d;
             font-size: 15px;
-            font-weight: 600;
-            line-height: 1.6;
+            font-weight: 700;
+            line-height: 1.7;
             overflow-wrap: anywhere;
         }
 
         .subject-code-badge {
-            display: inline-block;
-            background: #e3ebf7;
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 13px;
+            background: #eaf0f8;
             color: #294b78;
-            padding: 5px 12px;
-            border-radius: 7px;
+            border: 1px solid #dbe5f2;
+            border-radius: 8px;
             font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 0.02em;
+            font-weight: 800;
+            letter-spacing: .4px;
         }
 
-        .subject-schedule-heading {
-            color: #0f2447;
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 16px;
+        .subject-description {
+            color: #475569;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.8;
+            white-space: pre-line;
         }
 
-        .subject-schedule-list {
+        /* JADWAL */
+        .schedule-list {
             display: flex;
             flex-direction: column;
-            gap: 13px;
+            gap: 15px;
         }
 
-        .subject-schedule-item {
-            background: linear-gradient(90deg, #f8faff 0%, #ffffff 100%);
+        .schedule-item {
+            padding: 21px;
+            background: #fbfdff;
             border: 1px solid #e2e8f0;
             border-left: 4px solid #294b78;
-            padding: 16px 18px;
-            border-radius: 10px;
+            border-radius: 12px;
+            transition: all .2s ease;
         }
 
-        .subject-schedule-class {
-            color: #0f2447;
-            font-size: 15px;
-            font-weight: 700;
-            margin-bottom: 12px;
+        .schedule-item:hover {
+            border-color: #b9c9df;
+            border-left-color: #294b78;
+            box-shadow: 0 5px 14px rgba(15,36,71,.05);
         }
 
-        .subject-schedule-details {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-        }
-
-        .subject-schedule-detail span {
-            display: block;
-            color: #64748b;
-            font-size: 12px;
-            margin-bottom: 4px;
-        }
-
-        .subject-schedule-detail strong {
-            color: #1e293b;
-            font-size: 13.5px;
-            font-weight: 600;
-        }
-
-        .subject-schedule-empty {
-            background: #f0f6ff;
-            border: 1px solid #dbeafe;
-            padding: 22px;
-            border-radius: 10px;
-            color: #475569;
-            text-align: center;
-            font-size: 14px;
-        }
-
-        /* Baris Tombol Bawah (Responsif) */
-        .subject-bottom-bar {
+        .schedule-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            flex-wrap: wrap;
             gap: 12px;
-            margin-top: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 19px;
         }
 
-        .subject-bottom-right {
+        .schedule-class {
             display: flex;
             align-items: center;
-            flex-wrap: wrap;
             gap: 10px;
+            color: #172b4d;
+            font-size: 16px;
+            font-weight: 800;
         }
 
-        .subject-bottom-right form {
+        .schedule-class-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            background: #eaf0f8;
+            color: #294b78;
+            border-radius: 9px;
+        }
+
+        .schedule-badge {
+            padding: 7px 12px;
+            background: #eaf0f8;
+            color: #294b78;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .schedule-details {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .schedule-detail {
+            padding: 13px;
+            background: white;
+            border: 1px solid #edf1f6;
+            border-radius: 9px;
+        }
+
+        .schedule-detail-label {
+            display: block;
+            margin-bottom: 7px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .schedule-detail-value {
+            color: #334155;
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        /* JADWAL KOSONG */
+        .schedule-empty {
+            padding: 45px 20px;
+            text-align: center;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+        }
+
+        .schedule-empty-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 15px;
+            background: #eaf0f8;
+            color: #294b78;
+            border-radius: 15px;
+            font-size: 25px;
+        }
+
+        .schedule-empty h5 {
+            color: #334155;
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .schedule-empty p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* TOMBOL AKSI */
+        .detail-action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 13px;
+            padding: 20px 0 5px;
+        }
+
+        .detail-action-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .detail-action-right form {
             margin: 0;
         }
 
-        .btn-detail-action {
+        .detail-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            padding: 11px 18px;
+            gap: 9px;
+            min-height: 45px;
+            padding: 11px 19px;
+            border: 1px solid transparent;
             border-radius: 9px;
-            font-size: 13.5px;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: 800;
             text-decoration: none;
             cursor: pointer;
-            transition: all 0.2s ease;
-            border: 1px solid transparent;
+            transition: all .2s ease;
             white-space: nowrap;
         }
 
-        .btn-detail-back {
-            background: #ffffff;
+        .detail-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .detail-btn-back {
+            background: white;
             color: #334155;
             border-color: #cbd5e1;
         }
 
-        .btn-detail-back:hover {
-            background: #f8fafc;
-            color: #0f2447;
+        .detail-btn-back:hover {
+            background: #f1f5f9;
             border-color: #94a3b8;
         }
 
-        .btn-detail-edit {
+        .detail-btn-edit {
+            background: #1f3057;
+            color: white;
+        }
+
+        .detail-btn-edit:hover {
             background: #294b78;
-            color: #ffffff;
         }
 
-        .btn-detail-edit:hover {
-            background: #1e385c;
+        .detail-btn-delete {
+            background: #fff1f2;
+            color: #be123c;
+            border-color: #fecdd3;
         }
 
-        .btn-detail-delete {
-            background: #fef2f2;
-            color: #b91c1c;
-            border-color: #fecaca;
+        .detail-btn-delete:hover {
+            background: #ffe4e6;
+            border-color: #fda4af;
         }
 
-        .btn-detail-delete:hover {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        @media (max-width: 650px) {
-            .subject-detail-container {
-                padding: 20px 12px;
+        @media (max-width: 700px) {
+            .detail-container {
+                padding: 22px 15px;
             }
 
-            .subject-detail-card {
-                padding: 20px 16px;
+            .detail-card {
+                padding: 21px 17px;
             }
 
             .subject-info-grid {
@@ -228,137 +394,244 @@
                 grid-column: auto;
             }
 
-            .subject-schedule-details {
+            .schedule-details {
                 grid-template-columns: 1fr;
-                gap: 10px;
             }
 
-            .subject-bottom-bar {
+            .detail-action-bar {
                 flex-direction: column-reverse;
                 align-items: stretch;
             }
 
-            .subject-bottom-right {
-                flex-direction: column;
-                align-items: stretch;
+            .detail-action-right {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
             }
 
-            .subject-bottom-right form,
-            .btn-detail-action {
+            .detail-action-right form {
+                display: flex;
+            }
+
+            .detail-btn {
                 width: 100%;
+            }
+
+            .detail-btn-delete {
+                min-width: 0;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .detail-hero {
+                padding: 24px 20px;
+            }
+
+            .detail-hero h3 {
+                font-size: 21px;
+            }
+
+            .detail-action-right {
+                grid-template-columns: 1fr;
             }
         }
     </style>
 
-    <div class="subject-detail-container">
+    <div class="detail-container">
 
-        <div class="subject-detail-card">
-            <h3 class="subject-detail-title">
-                Informasi Mata Pelajaran
-            </h3>
+        {{-- HEADER --}}
+        <div class="detail-hero">
+            <div class="detail-hero-content">
+                <div class="detail-hero-label">
+                    SISTEM INFORMASI AKADEMIK
+                </div>
 
-            <p class="subject-detail-subtitle">
-                Informasi lengkap mengenai mata pelajaran yang terdaftar dalam sistem akademik.
-            </p>
+                <h3>Detail Mata Pelajaran</h3>
+
+                <p>
+                    Halaman ini menampilkan informasi lengkap mata pelajaran
+                    serta jadwal pengajaran yang terhubung dalam sistem akademik.
+                </p>
+            </div>
+        </div>
+
+        {{-- INFORMASI MATA PELAJARAN --}}
+        <div class="detail-card">
+
+            <div class="detail-card-heading">
+                <div class="detail-card-icon">▤</div>
+
+                <div>
+                    <h4>Informasi Mata Pelajaran</h4>
+                    <p>
+                        Identitas dan keterangan mata pelajaran.
+                    </p>
+                </div>
+            </div>
 
             <div class="subject-info-grid">
 
                 <div class="subject-info-item">
-                    <span class="subject-info-label">Kode Mata Pelajaran</span>
+                    <span class="subject-info-label">
+                        Kode Mata Pelajaran
+                    </span>
+
                     <span class="subject-code-badge">
                         {{ $subject->code }}
                     </span>
                 </div>
 
                 <div class="subject-info-item">
-                    <span class="subject-info-label">Nama Mata Pelajaran</span>
+                    <span class="subject-info-label">
+                        Nama Mata Pelajaran
+                    </span>
+
                     <div class="subject-info-value">
                         {{ $subject->name }}
                     </div>
                 </div>
 
                 <div class="subject-info-item full">
-                    <span class="subject-info-label">Deskripsi</span>
-                    <div class="subject-info-value">
-                        {{ $subject->description ?? '-' }}
+                    <span class="subject-info-label">
+                        Deskripsi
+                    </span>
+
+                    <div class="subject-description">
+                        {{ $subject->description ?: 'Belum ada deskripsi mata pelajaran.' }}
                     </div>
                 </div>
 
             </div>
         </div>
 
-        <div class="subject-detail-card">
-            <h3 class="subject-schedule-heading">
-                Jadwal Pengajaran
-            </h3>
+        {{-- JADWAL PENGAJARAN --}}
+        <div class="detail-card">
+
+            <div class="detail-card-heading">
+                <div class="detail-card-icon">▦</div>
+
+                <div>
+                    <h4>Jadwal Pengajaran</h4>
+                    <p>
+                        Daftar kelas dan guru yang mengajar mata pelajaran ini.
+                    </p>
+                </div>
+            </div>
 
             @if($subject->schedules->isNotEmpty())
-                <div class="subject-schedule-list">
-                    @foreach($subject->schedules as $schedule)
-                        <div class="subject-schedule-item">
 
-                            <div class="subject-schedule-class">
-                                Kelas: {{ $schedule->schoolClass->class_name }}
+                <div class="schedule-list">
+
+                    @foreach($subject->schedules as $schedule)
+
+                        <div class="schedule-item">
+
+                            <div class="schedule-top">
+
+                                <div class="schedule-class">
+                                    <span class="schedule-class-icon">▤</span>
+
+                                    <span>
+                                        {{ $schedule->schoolClass->class_name }}
+                                    </span>
+                                </div>
+
+                                <span class="schedule-badge">
+                                    Jadwal Pengajaran
+                                </span>
+
                             </div>
 
-                            <div class="subject-schedule-details">
+                            <div class="schedule-details">
 
-                                <div class="subject-schedule-detail">
-                                    <span>Guru Pengajar</span>
-                                    <strong>
+                                <div class="schedule-detail">
+                                    <span class="schedule-detail-label">
+                                        Guru Pengajar
+                                    </span>
+
+                                    <div class="schedule-detail-value">
                                         {{ $schedule->teacher->name }}
-                                    </strong>
+                                    </div>
                                 </div>
 
-                                <div class="subject-schedule-detail">
-                                    <span>Hari</span>
-                                    <strong>
+                                <div class="schedule-detail">
+                                    <span class="schedule-detail-label">
+                                        Hari
+                                    </span>
+
+                                    <div class="schedule-detail-value">
                                         {{ $schedule->day }}
-                                    </strong>
+                                    </div>
                                 </div>
 
-                                <div class="subject-schedule-detail">
-                                    <span>Waktu</span>
-                                    <strong>
-                                        {{ $schedule->start_time }} - {{ $schedule->end_time }}
-                                    </strong>
+                                <div class="schedule-detail">
+                                    <span class="schedule-detail-label">
+                                        Waktu
+                                    </span>
+
+                                    <div class="schedule-detail-value">
+                                        {{ $schedule->start_time }} -
+                                        {{ $schedule->end_time }}
+                                    </div>
                                 </div>
 
                             </div>
                         </div>
+
                     @endforeach
+
                 </div>
+
             @else
-                <div class="subject-schedule-empty">
-                    Belum ada jadwal pengajaran untuk mata pelajaran ini.
+
+                <div class="schedule-empty">
+                    <div class="schedule-empty-icon">▦</div>
+
+                    <h5>Belum Ada Jadwal Pengajaran</h5>
+
+                    <p>
+                        Belum terdapat jadwal pengajaran yang terhubung
+                        dengan mata pelajaran ini.
+                    </p>
                 </div>
+
             @endif
+
         </div>
 
-        {{-- Tombol Aksi di Bawah --}}
-        <div class="flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-3 mt-6 pt-5 border-t border-gray-100">
-            {{-- Tombol Kembali (Kiri) --}}
-            <a href="{{ route('admin.subjects.index') }}" 
-            class="inline-flex justify-center items-center px-5 py-2.5 bg-[#6b7280] hover:bg-[#4b5563] text-white text-xs font-bold rounded-[7px] transition">
+        {{-- TOMBOL AKSI --}}
+        <div class="detail-action-bar">
+
+            <a href="{{ route('admin.subjects.index') }}"
+               class="detail-btn detail-btn-back">
+                <span>←</span>
                 Kembali
             </a>
 
-            {{-- Kelompok Tombol Edit & Hapus (Kanan) --}}
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                <a href="{{ route('admin.subjects.edit', $subject->id) }}" 
-                class="inline-flex justify-center items-center px-5 py-2.5 bg-[#facc15] hover:bg-[#eab308] text-[#713f12] text-xs font-bold rounded-[7px] transition">
+            <div class="detail-action-right">
+
+                <a href="{{ route('admin.subjects.edit', $subject->id) }}"
+                   class="detail-btn detail-btn-edit">
+                    <span>✎</span>
                     Edit Data
                 </a>
 
-                <form action="{{ route('admin.subjects.destroy', $subject->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?');" class="m-0">
+                <form action="{{ route('admin.subjects.destroy', $subject->id) }}"
+                      method="POST"
+                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus data mata pelajaran ini?');">
+
                     @csrf
                     @method('DELETE')
-                    <button type="submit" 
-                            class="w-full inline-flex justify-center items-center px-5 py-2.5 bg-[#ef4444] hover:bg-[#dc2626] text-white text-xs font-bold rounded-[7px] transition">
+
+                    <button type="submit"
+                            class="detail-btn detail-btn-delete">
+                        <span>⌫</span>
                         Hapus
                     </button>
+
                 </form>
+
             </div>
         </div>
+
     </div>
 </x-app-layout>
