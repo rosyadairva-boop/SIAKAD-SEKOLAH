@@ -2,118 +2,194 @@
 
 namespace App\Imports;
 
-use App\Models\User;
-use App\Models\Teacher;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Concerns\ToCollection;
 
 class GuruImport implements ToCollection
 {
+    public int $importedCount = 0;
+
     public function collection(Collection $rows): void
     {
-        DB::transaction(function () use ($rows) {
+        $dataGuru = [];
+        $nipTerpakai = [];
+        $emailTerpakai = [];
+        $errors = [];
 
-            $nipTerpakai = [];
-            $emailTerpakai = [];
+        // Lewati baris pertama karena merupakan header.
+        foreach ($rows->values() as $index => $row) {
 
-            foreach ($rows as $index => $row) {
+            if ((int) $index === 0) {
+                continue;
+            }
 
-                // Lewati baris pertama karena merupakan header.
-                if ($index === 0) {
-                    continue;
-                }
+            $row = $row->toArray();
 
-                $row = $row->toArray();
+            // Lewati baris kosong.
+            if (empty(array_filter($row, fn ($value) =>
+                $value !== null && trim((string) $value) !== ''
+            ))) {
+                continue;
+            }
 
-                // Lewati baris yang seluruh kolomnya kosong.
-                if (empty(array_filter($row, fn ($value) =>
-                    $value !== null && trim((string) $value) !== ''
-                ))) {
-                    continue;
-                }
+            $data = [
+                'nama' => trim((string) ($row[0] ?? '')),
+                'nip' => trim((string) ($row[1] ?? '')),
+                'email' => strtolower(trim((string) ($row[2] ?? ''))),
+                'password' => (string) ($row[3] ?? ''),
+            ];
 
-                // Membaca data berdasarkan urutan kolom template.
-                $data = [
-                    'nama' => trim((string) ($row[0] ?? '')),
-                    'nip' => trim((string) ($row[1] ?? '')),
-                    'email' => trim((string) ($row[2] ?? '')),
-                    'password' => (string) ($row[3] ?? ''),
-                ];
+            // Validasi format tanpa query database.
+            $validator = Validator::make($data, [
+                'nama' => ['required', 'string', 'max:255'],
+                'nip' => ['required', 'string', 'max:50'],
+                'email' => ['required', 'email', 'max:255'],
+                'password' => ['required', 'string', 'min:6'],
+            ], [
+                'nama.required' => 'Nama guru wajib diisi.',
+                'nip.required' => 'NIP wajib diisi.',
+                'email.required' => 'Email wajib diisi.',
+                'email.email' => 'Format email tidak valid.',
+                'password.required' => 'Password wajib diisi.',
+                'password.min' => 'Password minimal 6 karakter.',
+            ]);
 
-                $validator = Validator::make($data, [
-                    'nama' => ['required', 'string', 'max:255'],
-                    'nip' => [
-                        'required',
-                        'string',
-                        'max:50',
-                        Rule::unique('teachers', 'nip'),
-                    ],
-                    'email' => [
-                        'required',
-                        'email',
-                        'max:255',
-                        Rule::unique('users', 'email'),
-                    ],
-                    'password' => ['required', 'string', 'min:6'],
-                ], [
-                    'nama.required' => 'Nama guru wajib diisi.',
-                    'nip.required' => 'NIP wajib diisi.',
-                    'nip.unique' => 'NIP sudah terdaftar.',
-                    'email.required' => 'Email wajib diisi.',
-                    'email.email' => 'Format email tidak valid.',
-                    'email.unique' => 'Email sudah terdaftar.',
-                    'password.required' => 'Password wajib diisi.',
-                    'password.min' => 'Password minimal 6 karakter.',
-                ]);
+            if ($validator->fails()) {
+                $errors[] = 'Baris Excel ' . ($index + 1) . ': '
+                    . implode(' ', $validator->errors()->all());
 
-                if ($validator->fails()) {
-                    throw ValidationException::withMessages([
-                        'file' => 'Baris Excel ' . ($index + 1) . ': '
-                            . implode(' ', $validator->errors()->all()),
-                    ]);
-                }
+                continue;
+            }
 
-                // Cek duplikasi antarbaris dalam file yang sama.
-                $nipKey = $data['nip'];
-                $emailKey = strtolower($data['email']);
+            // Periksa duplikasi dalam file.
+            $nipKey = $data['nip'];
+            $emailKey = $data['email'];
 
-                if (isset($nipTerpakai[$nipKey])) {
-                    throw ValidationException::withMessages([
-                        'file' => 'Baris Excel ' . ($index + 1)
-                            . ': NIP duplikat dalam file.',
-                    ]);
-                }
+            if (isset($nipTerpakai[$nipKey])) {
+                $errors[] = 'Baris Excel ' . ($index + 1)
+                    . ': NIP duplikat dalam file.';
+                continue;
+            }
 
-                if (isset($emailTerpakai[$emailKey])) {
-                    throw ValidationException::withMessages([
-                        'file' => 'Baris Excel ' . ($index + 1)
-                            . ': Email duplikat dalam file.',
-                    ]);
-                }
+            if (isset($emailTerpakai[$emailKey])) {
+                $errors[] = 'Baris Excel ' . ($index + 1)
+                    . ': Email duplikat dalam file.';
+                continue;
+            }
 
-                $nipTerpakai[$nipKey] = true;
-                $emailTerpakai[$emailKey] = true;
+            $nipTerpakai[$nipKey] = true;
+            $emailTerpakai[$emailKey] = true;
 
-                // Membuat akun pengguna.
-                $user = User::create([
-                    'name' => $data['nama'],
-                    'email' => $data['email'],
-                    'password' => Hash::make($data['password']),
-                    'role' => 'guru',
-                ]);
+            $dataGuru[] = $data;
+        }
 
-                // Membuat profil guru.
-                Teacher::create([
-                    'user_id' => $user->id,
+        if (!empty($errors)) {
+            throw ValidationException::withMessages([
+                'file' => implode(' ', $errors),
+            ]);
+        }
+
+        if (empty($dataGuru)) {
+            throw ValidationException::withMessages([
+                'file' => 'Tidak ditemukan data guru yang dapat diimport.',
+            ]);
+        }
+
+        // Siapkan daftar NIP dan email.
+        $nips = array_column($dataGuru, 'nip');
+        $emails = array_column($dataGuru, 'email');
+
+        // Periksa data yang sudah ada dengan query berkelompok.
+        $nipDatabase = DB::table('teachers')
+            ->whereIn('nip', $nips)
+            ->pluck('nip')
+            ->map(fn ($nip) => (string) $nip)
+            ->all();
+
+        $emailDatabase = DB::table('users')
+            ->whereIn('email', $emails)
+            ->pluck('email')
+            ->map(fn ($email) => strtolower($email))
+            ->all();
+
+        $errors = [];
+
+        foreach ($dataGuru as $data) {
+
+            if (in_array($data['nip'], $nipDatabase, true)) {
+                $errors[] = 'NIP ' . $data['nip'] . ' sudah terdaftar.';
+            }
+
+            if (in_array($data['email'], $emailDatabase, true)) {
+                $errors[] = 'Email ' . $data['email'] . ' sudah terdaftar.';
+            }
+        }
+
+        if (!empty($errors)) {
+            throw ValidationException::withMessages([
+                'file' => implode(' ', $errors),
+            ]);
+        }
+
+        // Siapkan data akun pengguna.
+        $now = now();
+        $userRows = [];
+
+        foreach ($dataGuru as $data) {
+            $userRows[] = [
+                'name' => $data['nama'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'role' => 'guru',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        // Simpan akun dan profil guru dalam satu transaksi.
+        DB::transaction(function () use (
+            $userRows,
+            $dataGuru,
+            $emails,
+            $now
+        ) {
+
+            // Insert semua akun sekaligus.
+            DB::table('users')->insert($userRows);
+
+            // Ambil ID akun berdasarkan email.
+            $users = DB::table('users')
+                ->whereIn('email', $emails)
+                ->get(['id', 'email']);
+
+            $userIds = [];
+
+            foreach ($users as $user) {
+                $userIds[strtolower($user->email)] = $user->id;
+            }
+
+            // Siapkan seluruh profil guru.
+            $teacherRows = [];
+
+            foreach ($dataGuru as $data) {
+
+                $teacherRows[] = [
+                    'user_id' => $userIds[$data['email']],
                     'nip' => $data['nip'],
                     'name' => $data['nama'],
-                ]);
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
             }
+
+            // Insert semua profil guru sekaligus.
+            DB::table('teachers')->insert($teacherRows);
         });
+
+        $this->importedCount = count($dataGuru);
     }
 }
