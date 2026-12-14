@@ -9,6 +9,7 @@ use App\Models\Subject;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\DB;
 
 class SubjectController extends Controller
 {
@@ -188,29 +189,22 @@ class SubjectController extends Controller
             ->with('success', 'Mata pelajaran berhasil diperbarui.');
     }
 
-    // Hapus mata pelajaran.
+    // Hapus mata pelajaran beserta seluruh data terkait.
     public function destroy($id)
     {
         $subject = Subject::findOrFail($id);
 
-        if (
-            $subject->schedules()->exists() ||
-            $subject->gradeComponents()->exists() ||
-            $subject->gradeFinalizations()->exists() ||
-            $subject->grades()->exists()
-        ) {
-            return redirect()
-                ->route('admin.subjects.index', [
-                    'grade' => $subject->grade,
-                ])
-                ->with('error', 'Mata pelajaran tidak dapat dihapus karena masih digunakan dalam jadwal atau penilaian.');
-        }
-
         $grade = $subject->grade;
-        $subject->delete();
+
+        DB::transaction(function () use ($subject) {
+            $subject->delete();
+        });
 
         return redirect()
             ->route('admin.subjects.index', ['grade' => $grade])
-            ->with('success', 'Mata pelajaran berhasil dihapus.');
+            ->with(
+                'success',
+                'Mata pelajaran berhasil dihapus beserta seluruh jadwal, data penilaian, dan riwayat nilai yang terkait.'
+            );
     }
 }
