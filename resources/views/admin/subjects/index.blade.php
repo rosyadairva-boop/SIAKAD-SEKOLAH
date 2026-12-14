@@ -1,48 +1,83 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-slate-800 leading-tight">
-            Data Mata Pelajaran
-        </h2>
+        <div class="flex flex-col gap-1">
+            <h2 class="text-xl font-bold text-slate-800">
+                Data Mata Pelajaran
+            </h2>
+            <p class="text-sm text-slate-500">
+                Pengelolaan mata pelajaran berdasarkan tingkat kelas
+            </p>
+        </div>
     </x-slot>
 
     <style>
         .subject-container {
-            max-width: 1150px;
+            max-width: 1250px;
             margin: auto;
-            padding: 30px 20px;
+            padding: 32px 24px;
         }
 
-        .subject-card {
-            background: #ffffff;
-            padding: 30px;
-            border-radius: 16px;
-            border: 1px solid #e2e8f0;
-            border-top: 4px solid #294b78;
-            box-shadow: 0 3px 12px rgba(15, 36, 71, 0.06);
-        }
-
-        .subject-heading {
+        .subject-hero {
+            position: relative;
+            overflow: hidden;
+            padding: 32px;
+            border-radius: 18px;
+            background: linear-gradient(120deg, #172b4d, #294b78);
+            color: white;
             margin-bottom: 28px;
+            box-shadow: 0 8px 22px rgba(15, 36, 71, .12);
         }
 
-        .subject-heading h2 {
-            color: #0f2447;
-            font-size: 23px;
+        .subject-hero::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border: 35px solid rgba(255,255,255,.07);
+            border-radius: 50%;
+            right: -55px;
+            top: -90px;
+        }
+
+        .subject-hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 720px;
+        }
+
+        .subject-hero-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 12px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.13);
+            color: #e2eaf7;
+            font-size: 12px;
             font-weight: 700;
-            margin-bottom: 7px;
+            letter-spacing: .5px;
+            margin-bottom: 16px;
         }
 
-        .subject-heading p {
-            color: #64748b;
+        .subject-hero h3 {
+            font-size: 27px;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 10px;
+        }
+
+        .subject-hero p {
+            color: #d5dfed;
             font-size: 14px;
-            line-height: 1.6;
+            line-height: 1.8;
         }
 
         .subject-alert {
-            padding: 14px 17px;
+            padding: 15px 18px;
             margin-bottom: 20px;
-            border-radius: 9px;
+            border-radius: 11px;
             font-size: 14px;
+            font-weight: 500;
         }
 
         .subject-alert.success {
@@ -57,6 +92,26 @@
             border: 1px solid #fecaca;
         }
 
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .section-heading h4 {
+            color: #172b4d;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .section-heading p {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
         .grade-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -64,154 +119,272 @@
         }
 
         .grade-card {
-            display: block;
-            position: relative;
-            padding: 27px 24px;
-            background: linear-gradient(145deg, #ffffff, #f8faff);
-            border: 1px solid #dbe4f0;
-            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            min-height: 295px;
+            padding: 25px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
             text-decoration: none;
-            transition: all 0.2s ease;
+            transition: all .22s ease;
+            box-shadow: 0 3px 10px rgba(15, 36, 71, .04);
         }
 
         .grade-card:hover {
-            transform: translateY(-4px);
+            transform: translateY(-5px);
             border-color: #294b78;
-            box-shadow: 0 9px 22px rgba(15, 36, 71, 0.10);
+            box-shadow: 0 12px 26px rgba(15, 36, 71, .10);
+        }
+
+        .grade-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 23px;
         }
 
         .grade-icon {
-            width: 58px;
-            height: 58px;
+            width: 62px;
+            height: 62px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #e8eef8;
+            border-radius: 15px;
+            background: #eaf0f8;
             color: #294b78;
-            border-radius: 13px;
-            font-size: 25px;
+            font-size: 22px;
             font-weight: 800;
-            margin-bottom: 20px;
         }
 
-        .grade-card h3 {
-            color: #0f2447;
+        .grade-number {
+            color: #cbd5e1;
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .grade-card h5 {
+            color: #172b4d;
             font-size: 20px;
-            font-weight: 700;
-            margin-bottom: 8px;
+            font-weight: 800;
+            margin-bottom: 9px;
         }
 
-        .grade-card p {
+        .grade-card-description {
             color: #64748b;
             font-size: 13.5px;
-            line-height: 1.6;
+            line-height: 1.7;
             margin-bottom: 20px;
         }
 
         .grade-count {
             display: inline-flex;
             align-items: center;
-            padding: 7px 12px;
-            background: #e8eef8;
+            gap: 8px;
+            width: fit-content;
+            padding: 8px 12px;
+            background: #f1f5f9;
             color: #294b78;
-            border-radius: 7px;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
             font-size: 13px;
             font-weight: 700;
         }
 
         .grade-link {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-top: 22px;
-            padding-top: 15px;
-            border-top: 1px solid #e2e8f0;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: auto;
+            padding-top: 18px;
+            border-top: 1px solid #e9eef5;
             color: #294b78;
-            font-size: 13.5px;
-            font-weight: 700;
+            font-size: 13px;
+            font-weight: 800;
         }
 
-        @media (max-width: 800px) {
+        .grade-link-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: #eaf0f8;
+            transition: all .2s ease;
+        }
+
+        .grade-card:hover .grade-link-arrow {
+            background: #294b78;
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .subject-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            margin-top: 25px;
+            padding: 17px 19px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+
+        .subject-info-icon {
+            flex-shrink: 0;
+            color: #294b78;
+            font-size: 20px;
+        }
+
+        .subject-info p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .subject-info strong {
+            color: #334155;
+        }
+
+        @media (max-width: 850px) {
             .grade-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
 
-        @media (max-width: 550px) {
+        @media (max-width: 600px) {
             .subject-container {
-                padding: 18px 12px;
+                padding: 22px 14px;
             }
 
-            .subject-card {
-                padding: 21px 16px;
+            .subject-hero {
+                padding: 25px 21px;
+            }
+
+            .subject-hero h3 {
+                font-size: 23px;
             }
 
             .grade-grid {
                 grid-template-columns: 1fr;
             }
+
+            .grade-card {
+                min-height: 270px;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+            }
         }
     </style>
 
     <div class="subject-container">
-        <div class="subject-card">
 
-            <div class="subject-heading">
-                <h2>Data Mata Pelajaran</h2>
+        {{-- HEADER UTAMA --}}
+        <div class="subject-hero">
+            <div class="subject-hero-content">
+                <div class="subject-hero-label">
+                    <span>●</span>
+                    SISTEM INFORMASI AKADEMIK
+                </div>
+
+                <h3>Pengelolaan Data Mata Pelajaran</h3>
+
                 <p>
-                    Pilih tingkat kelas untuk melihat dan mengelola daftar
-                    mata pelajaran yang digunakan pada masing-masing tingkat.
+                    Kelola daftar mata pelajaran sekolah berdasarkan tingkat
+                    kelas. Pilih salah satu tingkat kelas untuk melihat,
+                    menambahkan, mengubah, menghapus, serta mengelola data
+                    mata pelajaran.
                 </p>
             </div>
+        </div>
 
-            @if(session('success'))
-                <div class="subject-alert success">
-                    {{ session('success') }}
-                </div>
-            @endif
+        {{-- NOTIFIKASI --}}
+        @if(session('success'))
+            <div class="subject-alert success">
+                <strong>Berhasil!</strong>
+                {{ session('success') }}
+            </div>
+        @endif
 
-            @if(session('error'))
-                <div class="subject-alert error">
-                    {{ session('error') }}
-                </div>
-            @endif
+        @if(session('error'))
+            <div class="subject-alert error">
+                <strong>Perhatian!</strong>
+                {{ session('error') }}
+            </div>
+        @endif
 
-            <div class="grade-grid">
+        {{-- PILIH TINGKAT KELAS --}}
+        <div class="section-heading">
+            <div>
+                <h4>Pilih Tingkat Kelas</h4>
+                <p>
+                    Pilih tingkat kelas untuk membuka pengelolaan mata pelajaran.
+                </p>
+            </div>
+        </div>
 
-                @foreach([
-                    'X' => 'Kelas 10',
-                    'XI' => 'Kelas 11',
-                    'XII' => 'Kelas 12',
-                ] as $grade => $label)
+        <div class="grade-grid">
 
-                    <a href="{{ route('admin.subjects.index', ['grade' => $grade]) }}"
-                       class="grade-card">
+            @foreach([
+                'X' => ['label' => 'Kelas 10', 'number' => '01'],
+                'XI' => ['label' => 'Kelas 11', 'number' => '02'],
+                'XII' => ['label' => 'Kelas 12', 'number' => '03'],
+            ] as $grade => $item)
 
+                <a href="{{ route('admin.subjects.index', ['grade' => $grade]) }}"
+                   class="grade-card">
+
+                    <div class="grade-card-top">
                         <div class="grade-icon">
                             {{ $grade }}
                         </div>
 
-                        <h3>{{ $label }}</h3>
-
-                        <p>
-                            Kelola data mata pelajaran untuk seluruh kelas
-                            pada tingkat {{ $label }}.
-                        </p>
-
-                        <span class="grade-count">
-                            {{ $gradeCounts[$grade] ?? 0 }} Mata Pelajaran
+                        <span class="grade-number">
+                            {{ $item['number'] }}
                         </span>
+                    </div>
 
-                        <div class="grade-link">
-                            <span>Lihat Daftar Mata Pelajaran</span>
-                            <span>→</span>
-                        </div>
+                    <h5>{{ $item['label'] }}</h5>
 
-                    </a>
+                    <p class="grade-card-description">
+                        Kelola data mata pelajaran yang digunakan
+                        untuk seluruh kelas pada tingkat {{ $item['label'] }}.
+                    </p>
 
-                @endforeach
+                    <div class="grade-count">
+                        <span>▦</span>
+                        {{ $gradeCounts[$grade] ?? 0 }} Mata Pelajaran
+                    </div>
 
-            </div>
+                    <div class="grade-link">
+                        <span>Lihat Daftar Mata Pelajaran</span>
+
+                        <span class="grade-link-arrow">
+                            →
+                        </span>
+                    </div>
+
+                </a>
+
+            @endforeach
 
         </div>
+
+        {{-- INFORMASI --}}
+        <div class="subject-info">
+            <div class="subject-info-icon">ⓘ</div>
+
+            <p>
+                <strong>Informasi:</strong>
+                Data mata pelajaran dikelompokkan berdasarkan tingkat kelas.
+                Pastikan memilih tingkat kelas yang sesuai sebelum melakukan
+                pengelolaan data.
+            </p>
+        </div>
+
     </div>
 </x-app-layout>
