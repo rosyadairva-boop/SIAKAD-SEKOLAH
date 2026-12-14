@@ -105,7 +105,7 @@
     <section class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($cards as $c)
             <a href="{{ $r($c['route']) }}"
-               class="group block rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#234a7d] {{ $c['accent'] }}">
+               class="group block rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#271f7d] {{ $c['accent'] }}">
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-sm font-medium text-slate-500 transition-colors group-hover:text-slate-700">
