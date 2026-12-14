@@ -36,6 +36,12 @@
                     </div>
                 @endif
 
+                @if (session('error'))
+                    <div class="mb-4 p-4 bg-red-100 border border-red-300 text-red-800 rounded-lg text-sm">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
                 {{-- Baris Pencarian & Tombol Aksi --}}
                 <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
                     <form action="{{ route('admin.schedules.index') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
@@ -107,10 +113,24 @@
                                     <td class="px-5 py-4">
                                         <div class="flex items-center gap-2">
                                             @if ($adaDetail)
-                                                <a href="{{ route('admin.schedules.show', $schedule->id) }}" class="bg-blue-100 text-blue-700 hover:bg-blue-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
+                                                <a href="{{ route('admin.schedules.show', $schedule->id) }}"
+                                                class="bg-blue-100 text-blue-700 hover:bg-blue-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
                                                     Detail
                                                 </a>
                                             @endif
+
+                                            <form action="{{ route('admin.schedules.destroy', $schedule->id) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Apakah kamu yakin ingin menghapus jadwal ini? Seluruh data absensi yang terhubung dengan jadwal ini juga akan dihapus.');">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit"
+                                                        class="bg-red-100 text-red-700 hover:bg-red-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
+                                                    Hapus
+                                                </button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>

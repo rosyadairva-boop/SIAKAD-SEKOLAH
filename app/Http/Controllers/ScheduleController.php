@@ -119,27 +119,13 @@ class ScheduleController extends Controller
 
     public function destroy(Schedule $schedule)
     {
-        // Periksa apakah jadwal sudah memiliki riwayat absensi
-        $memilikiAbsensi = DB::table('attendances')
-            ->where('schedule_id', $schedule->id)
-            ->exists();
-
-        // Batalkan penghapusan jika sudah memiliki absensi
-        if ($memilikiAbsensi) {
-            return redirect()
-                ->route('admin.schedules.index')
-                ->with(
-                    'error',
-                    'Jadwal tidak dapat dihapus karena sudah memiliki riwayat absensi siswa. Data absensi harus tetap dipertahankan.'
-                );
-        }
-
-        // Hapus jadwal jika belum memiliki riwayat absensi
-        $schedule->delete();
+        DB::transaction(function () use ($schedule) {
+            $schedule->delete();
+        });
 
         return redirect()
             ->route('admin.schedules.index')
-            ->with('success', 'Jadwal pelajaran berhasil dihapus.');
+            ->with('success', 'Jadwal pelajaran dan seluruh data absensi terkait berhasil dihapus.');
     }
 
     private function hasScheduleConflict($data, $ignoreId = null)
