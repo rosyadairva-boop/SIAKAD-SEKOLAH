@@ -136,6 +136,55 @@
                         </div>
                     </form>
 
+                    {{-- HAPUS SISWA MASSAL --}}
+                    <div class="mt-4 rounded-2xl border border-red-200 bg-red-50/60 p-5 sm:p-6">
+
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+                            <div>
+                                <h2 class="font-bold text-red-800">
+                                    Hapus Data Siswa
+                                </h2>
+
+                                <p class="mt-1 text-sm leading-6 text-red-700">
+                                    Pilih siswa melalui checkbox pada tabel, kemudian tekan tombol
+                                    di samping untuk menghapus data siswa yang dipilih.
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                id="bulkDeleteButton"
+                                class="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-700">
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                    class="h-5 w-5"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="2">
+                                    <path stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-11 0h16"/>
+                                </svg>
+
+                                Hapus Siswa Terpilih
+                            </button>
+
+                        </div>
+                    </div>
+
+                    {{-- FORM KHUSUS HAPUS MASSAL --}}
+                    <form id="bulkDeleteForm"
+                        action="{{ route('admin.students.bulk-delete') }}"
+                        method="POST"
+                        class="hidden">
+
+                        @csrf
+                        @method('DELETE')
+
+                    </form>
+
                     {{-- DAFTAR SISWA --}}
                     <div class="mt-9">
 
@@ -284,30 +333,92 @@
     {{-- SCRIPT CHECKBOX --}}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+
             const selectAll = document.getElementById('selectAllStudents');
             const checkboxes = document.querySelectorAll('.student-checkbox');
-            const bulkStatusForm = document.getElementById('bulkStatusForm');
 
+            const bulkStatusForm = document.getElementById('bulkStatusForm');
+            const bulkDeleteForm = document.getElementById('bulkDeleteForm');
+            const bulkDeleteButton = document.getElementById('bulkDeleteButton');
+
+            // Mengambil seluruh siswa yang dicentang
+            function getSelectedStudents() {
+                return [...checkboxes].filter(checkbox => checkbox.checked);
+            }
+
+            // Pilih semua siswa
             selectAll?.addEventListener('change', function () {
                 checkboxes.forEach(function (checkbox) {
                     checkbox.checked = selectAll.checked;
                 });
             });
 
+            // Memperbarui kondisi checkbox pilih semua
             checkboxes.forEach(function (checkbox) {
                 checkbox.addEventListener('change', function () {
+
                     selectAll.checked = [...checkboxes].every(
                         item => item.checked
                     );
+
+                    selectAll.indeterminate =
+                        getSelectedStudents().length > 0 &&
+                        getSelectedStudents().length < checkboxes.length;
                 });
             });
 
+            // Validasi perubahan status massal
             bulkStatusForm?.addEventListener('submit', function (event) {
-                if (![...checkboxes].some(item => item.checked)) {
+
+                if (getSelectedStudents().length === 0) {
                     event.preventDefault();
                     alert('Pilih minimal satu siswa terlebih dahulu.');
                 }
+
             });
+
+            // Penghapusan siswa massal
+            bulkDeleteButton?.addEventListener('click', function () {
+
+                const selectedStudents = getSelectedStudents();
+
+                if (selectedStudents.length === 0) {
+                    alert('Pilih minimal satu siswa yang ingin dihapus.');
+                    return;
+                }
+
+                const confirmation = confirm(
+                    'Apakah kamu yakin ingin menghapus ' +
+                    selectedStudents.length +
+                    ' siswa yang dipilih dari daftar siswa aktif?'
+                );
+
+                if (!confirmation) {
+                    return;
+                }
+
+                // Bersihkan input sebelumnya
+                bulkDeleteForm.querySelectorAll(
+                    'input[name="student_ids[]"]'
+                ).forEach(input => input.remove());
+
+                // Masukkan ID siswa yang dipilih ke form hapus
+                selectedStudents.forEach(function (checkbox) {
+
+                    const input = document.createElement('input');
+
+                    input.type = 'hidden';
+                    input.name = 'student_ids[]';
+                    input.value = checkbox.value;
+
+                    bulkDeleteForm.appendChild(input);
+
+                });
+
+                bulkDeleteForm.submit();
+
+            });
+
         });
     </script>
 </x-app-layout>
