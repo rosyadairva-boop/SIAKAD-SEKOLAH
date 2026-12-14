@@ -184,74 +184,11 @@
             </div>
 
 
-            {{-- TINDAK LANJUT --}}
-            <div class="bg-white/90 rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-
-                <div class="px-5 py-4 border-b border-slate-100">
-                    <h3 class="font-semibold text-slate-800">Tindak Lanjut & Informasi</h3>
-                    <p class="text-xs text-slate-500 mt-1">Informasi yang perlu diperhatikan.</p>
-                </div>
-
-                <div class="px-4">
-
-                    <a href="{{ route('guru.jadwal.index') }}"
-                       class="flex items-center gap-3 py-3.5 border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                        <span class="w-9 h-9 shrink-0 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px]" fill="none"
-                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"
-                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="3" y="4" width="18" height="18" rx="2"/>
-                                <path d="M16 2v4M8 2v4M3 10h18"/>
-                            </svg>
-                        </span>
-                        <span class="flex-1 min-w-0">
-                            <span class="block text-sm font-semibold text-slate-800">Jadwal Mengajar</span>
-                            <span class="block text-xs text-slate-500 mt-0.5">Periksa jadwal mengajar hari ini</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 text-[10px] font-medium rounded-full bg-red-50 text-red-700 px-2.5 py-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>Penting
-                        </span>
-                    </a>
-
-                    <a href="{{ route('guru.absensi.index') }}"
-                       class="flex items-center gap-3 py-3.5 border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                        <span class="w-9 h-9 shrink-0 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px]" fill="none"
-                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"
-                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M20 6 9 17l-5-5"/>
-                            </svg>
-                        </span>
-                        <span class="flex-1 min-w-0">
-                            <span class="block text-sm font-semibold text-slate-800">Absensi Siswa</span>
-                            <span class="block text-xs text-slate-500 mt-0.5">Pastikan kehadiran siswa sudah dicatat</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 text-[10px] font-medium rounded-full bg-green-50 text-green-700 px-2.5 py-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>Hari Ini
-                        </span>
-                    </a>
-
-                    <a href="{{ route('guru.grades.index') }}"
-                       class="flex items-center gap-3 py-3.5 hover:bg-slate-50 transition-colors">
-                        <span class="w-9 h-9 shrink-0 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px]" fill="none"
-                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"
-                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                                <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
-                            </svg>
-                        </span>
-                        <span class="flex-1 min-w-0">
-                            <span class="block text-sm font-semibold text-slate-800">Penilaian Siswa</span>
-                            <span class="block text-xs text-slate-500 mt-0.5">Periksa kelengkapan nilai siswa</span>
-                        </span>
-                        <span class="text-[10px] font-medium rounded-full bg-slate-100 text-slate-600 px-2.5 py-1">Penilaian</span>
-                    </a>
-
-                </div>
+                {{-- KALENDER AKADEMIK --}}
+            <div>
+                @include('partials.kalender-akademik-guru')
             </div>
 
         </section>
-
     </div>
 </x-app-layout>
