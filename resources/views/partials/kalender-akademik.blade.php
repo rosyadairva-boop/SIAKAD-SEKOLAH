@@ -18,10 +18,21 @@
     .ka-isi li em { font-style: normal; font-weight: 700; color: #ff6b4a; }
     .ka-isi li span { flex: 1; }
     .ka-isi li button { font-size: 12px; font-weight: 600; color: #1e3a8a; }
-    .ka-isi li button.hapus { color: #dc2626; }
+    .ka-isi li button.hapus { color: #dc2646; }
     .ka-form { display: grid; gap: 8px; margin-top: 14px; }
     .ka-form input { border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
     .ka-form .utama { padding: 9px; border-radius: 8px; background: #13264b; color: #fff; font-weight: 600; }
+
+    /* Style Pop-up Konfirmasi */
+    .ka-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+    .ka-modal[hidden] { display: none; }
+    .ka-modal-box { background: #fff; border-radius: 16px; padding: 20px; max-width: 340px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.15); text-align: center; }
+    .ka-modal-box h4 { font-weight: 700; font-size: 15px; color: #111827; margin-bottom: 6px; }
+    .ka-modal-box p { font-size: 13px; color: #4b5563; margin-bottom: 18px; line-height: 1.4; }
+    .ka-modal-aksi { display: flex; gap: 8px; justify-content: center; }
+    .ka-modal-aksi button { flex: 1; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .ka-modal-batal { background: #f1f5f9; color: #334155; }
+    .ka-modal-ya { background: #dc2646; color: #fff; }
 </style>
 
 <div class="ka" id="kalenderAkademik">
@@ -49,6 +60,18 @@
             <form data-hapus method="POST" hidden>@csrf @method('DELETE')</form>
         @endif
     </div>
+
+    <!-- Pop-up Konfirmasi Hapus -->
+    <div class="ka-modal" data-modal hidden>
+        <div class="ka-modal-box">
+            <h4>Hapus Agenda?</h4>
+            <p data-modal-teks></p>
+            <div class="ka-modal-aksi">
+                <button type="button" class="ka-modal-batal" data-modal-batal>Batal</button>
+                <button type="button" class="ka-modal-ya" data-modal-ya>Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -58,6 +81,10 @@
     const dasar = @json(url('/admin/agenda'));
     const root = document.getElementById('kalenderAkademik');
     const form = root.querySelector('[data-form]');
+    const modal = root.querySelector('[data-modal]');
+    const modalTeks = root.querySelector('[data-modal-teks]');
+    let targetHapusId = null;
+
     const kini = new Date();
     const awal = @json(session('agenda_bulan'));
     let bulan = awal ? new Date(awal + 'T00:00') : new Date();
@@ -110,10 +137,9 @@
                     ubah.onclick = () => { mode(a); form.elements.judul.focus(); };
                     const hapus = el('button', 'Hapus', 'hapus');
                     hapus.onclick = () => {
-                        if (!confirm('Hapus agenda "' + a.judul + '"?')) return;
-                        const f = root.querySelector('[data-hapus]');
-                        f.action = dasar + '/' + a.id;
-                        f.submit();
+                        targetHapusId = a.id;
+                        modalTeks.textContent = 'Agenda "' + a.judul + '" akan dihapus permanen.';
+                        modal.hidden = false;
                     };
                     li.append(ubah, hapus);
                 }
@@ -122,6 +148,24 @@
         }
         if (!daftar.children.length) daftar.append(el('li', 'Belum ada agenda bulan ini.'));
     }
+
+    // Aksi Modal Pop-up
+    root.querySelector('[data-modal-batal]').onclick = () => {
+        modal.hidden = true;
+        targetHapusId = null;
+    };
+    root.querySelector('[data-modal-ya]').onclick = () => {
+        if (!targetHapusId) return;
+        const f = root.querySelector('[data-hapus]');
+        f.action = dasar + '/' + targetHapusId;
+        f.submit();
+    };
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            modal.hidden = true;
+            targetHapusId = null;
+        }
+    };
 
     root.querySelectorAll('[data-geser]').forEach(b => b.onclick = () => {
         bulan.setMonth(bulan.getMonth() + Number(b.dataset.geser));
