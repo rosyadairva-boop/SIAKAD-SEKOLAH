@@ -1100,4 +1100,44 @@ class StudentController extends Controller
 
         return $rows;
     }
+
+    /**
+     * Menghapus beberapa siswa aktif sekaligus.
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'student_ids' => 'required|array|min:1',
+            'student_ids.*' => 'required|integer|distinct|exists:students,id',
+        ], [
+            'student_ids.required' => 'Pilih minimal satu siswa terlebih dahulu.',
+            'student_ids.min' => 'Pilih minimal satu siswa terlebih dahulu.',
+            'student_ids.*.exists' => 'Terdapat data siswa yang tidak ditemukan.',
+        ]);
+
+        // Ambil hanya siswa yang masih berstatus aktif.
+        $students = Student::where('status', 'aktif')
+            ->whereIn('id', $validated['student_ids'])
+            ->get();
+
+        if ($students->isEmpty()) {
+            return back()->with(
+                'error',
+                'Tidak ada siswa aktif yang dapat dihapus.'
+            );
+        }
+
+        $totalDeleted = $students->count();
+
+        DB::transaction(function () use ($students) {
+            foreach ($students as $student) {
+                $student->delete();
+            }
+        });
+
+        return back()->with(
+            'success',
+            $totalDeleted . ' data siswa berhasil dihapus.'
+        );
+    }
 }

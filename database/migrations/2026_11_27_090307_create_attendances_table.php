@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -20,7 +19,12 @@ return new class extends Migration
                   ->constrained('teachers')
                   ->cascadeOnDelete();
 
+            $table->foreignId('schedule_id')
+                  ->constrained('schedules')
+                  ->cascadeOnDelete();
+
             $table->date('date');
+
             $table->enum('status', [
                 'hadir',
                 'izin',

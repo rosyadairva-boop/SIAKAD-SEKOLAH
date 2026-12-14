@@ -7,224 +7,298 @@
     </x-slot>
 
     <style>
-        .detail-container {
-            max-width: 1100px;
+         .detail-container {
+            max-width: 1150px;
             margin: 30px auto;
-            padding: 25px;
+            padding: 0 20px;
             color: #334155;
         }
 
         .section-card {
             background: #fff;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            padding: 24px;
-            margin-bottom: 22px;
-            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, .045);
         }
 
         .section-title {
-            font-size: 19px;
-            font-weight: 700;
-            color: #263b60;
-            margin-bottom: 6px;
+            font-size: 20px;
+            font-weight: 800;
+            color: #1f3057;
+            margin-bottom: 8px;
         }
 
         .section-description {
-            font-size: 13px;
+            font-size: 14px;
+            line-height: 1.7;
             color: #64748b;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
+        }
+
+        /* IDENTITAS SISWA */
+        .section-card:first-child {
+            border-top: 5px solid #1f3057;
         }
 
         .detail-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
         }
 
         .detail-item {
-            padding: 15px;
+            padding: 18px;
             background: #f8fafc;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            transition: background .2s ease;
+        }
+
+        .detail-item:hover {
+            background: #f1f5f9;
         }
 
         .detail-label {
             font-size: 13px;
-            color: #718096;
-            margin-bottom: 7px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
         }
 
         .detail-value {
             font-size: 15px;
-            font-weight: 600;
-            color: #263b60;
+            font-weight: 700;
+            line-height: 1.6;
+            color: #1f3057;
             overflow-wrap: anywhere;
         }
 
-        .detail-full {
-            grid-column: span 2;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 5px 11px;
-            border-radius: 20px;
+        /* BADGE STATUS */
+        .status-badge,
+        .history-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 13px;
+            border-radius: 999px;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 800;
         }
 
-        .status-aktif {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .status-berhenti {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .status-alumni {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
+        .status-aktif,
+        .history-berlangsung,
         .status-final {
             background: #dcfce7;
             color: #166534;
         }
 
-        .history-list {
-            display: grid;
-            gap: 12px;
-        }
-
-        .history-item {
-            padding: 15px;
-            border: 1px solid #e2e8f0;
-            border-radius: 9px;
-            background: #f8fafc;
-        }
-
-        .history-heading {
-            font-weight: 700;
-            color: #263b60;
-            margin-bottom: 5px;
-        }
-
-        .history-subtext {
-            font-size: 13px;
-            color: #64748b;
-        }
-
-        .history-status {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            margin-top: 8px;
-        }
-
-        .history-berlangsung {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .history-selesai {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
+        .status-berhenti,
         .history-berhenti {
             background: #fee2e2;
             color: #991b1b;
         }
 
+        .status-alumni,
+        .history-selesai {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* FORM REAKTIVASI */
+        .history-date-field label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .history-date-field input,
+        .history-date-field select {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #fff;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .history-date-field input:focus,
+        .history-date-field select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+        }
+
+        .history-save-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            margin-top: 14px;
+            padding: 10px 20px;
+            background: #1f3057;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+
+        .history-save-btn:hover {
+            background: #294779;
+        }
+
+        /* RIWAYAT KELAS */
+        .history-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .history-item {
+            padding: 22px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #f8fafc;
+        }
+
+        .history-heading {
+            font-size: 15px;
+            font-weight: 800;
+            color: #1f3057;
+            margin-bottom: 8px;
+        }
+
+        .history-subtext {
+            font-size: 13px;
+            line-height: 1.7;
+            color: #64748b;
+        }
+
+        .history-date-form {
+            margin-top: 18px;
+            padding: 20px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+
+        .history-date-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .history-error {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        /* ARSIP NILAI */
         .semester-card {
             border: 1px solid #dbe3ef;
-            border-radius: 10px;
-            margin-bottom: 18px;
+            border-radius: 14px;
+            margin-bottom: 20px;
             overflow: hidden;
         }
 
         .semester-header {
-            padding: 15px 18px;
+            padding: 20px 22px;
             background: #f1f5f9;
             border-bottom: 1px solid #dbe3ef;
         }
 
         .semester-title {
-            font-weight: 700;
-            color: #263b60;
+            font-size: 16px;
+            font-weight: 800;
+            color: #1f3057;
+            margin-bottom: 6px;
         }
 
         .semester-content {
-            padding: 16px;
+            padding: 20px;
         }
 
         .grade-table-wrapper {
             overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
         }
 
         .grade-table {
             width: 100%;
             border-collapse: collapse;
             font-size: 14px;
+            background: white;
         }
 
         .grade-table th,
         .grade-table td {
-            padding: 12px;
+            padding: 15px 16px;
             border-bottom: 1px solid #e5e7eb;
             text-align: left;
         }
 
         .grade-table th {
-            background: #f8fafc;
-            color: #475569;
+            background: #1f3057;
+            color: white;
             font-weight: 700;
             white-space: nowrap;
         }
 
+        .grade-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .grade-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
         .grade-table td.score {
-            font-weight: 700;
-            color: #263b60;
+            font-size: 15px;
+            font-weight: 800;
+            color: #1f3057;
             text-align: center;
         }
 
+        /* KONDISI KOSONG */
         .empty-state {
-            padding: 25px;
+            padding: 35px 20px;
             text-align: center;
             color: #64748b;
             background: #f8fafc;
             border: 1px dashed #cbd5e1;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 14px;
         }
 
-        .detail-divider {
-            border: none;
-            border-top: 1px solid #e5e7eb;
-            margin: 22px 0;
-        }
-
+        /* TOMBOL AKSI */
         .detail-actions {
             display: flex;
             justify-content: flex-end;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
         }
 
         .detail-btn {
-            display: inline-block;
-            padding: 10px 18px;
-            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 11px 22px;
+            border-radius: 9px;
             text-decoration: none;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 700;
             border: none;
             cursor: pointer;
+            transition: .2s ease;
         }
 
         .btn-back {
@@ -232,9 +306,17 @@
             color: white;
         }
 
+        .btn-back:hover {
+            background: #475569;
+        }
+
         .btn-edit {
-            background: #e0a800;
+            background: #d99a00;
             color: white;
+        }
+
+        .btn-edit:hover {
+            background: #b77900;
         }
 
         .btn-delete {
@@ -242,71 +324,28 @@
             color: white;
         }
 
-        .history-date-form {
-            margin-top: 15px;
-            padding: 15px;
-            background: #fff;
-            border: 1px solid #dbe3ef;
-            border-radius: 8px;
+        .btn-delete:hover {
+            background: #b91c1c;
         }
 
-        .history-date-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
+        .detail-actions form {
+            margin: 0;
         }
 
-        .history-date-field label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: #475569;
-            margin-bottom: 6px;
-        }
-
-        .history-date-field input {
-            width: 100%;
-            padding: 9px 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-
-        .history-save-btn {
-            margin-top: 12px;
-            padding: 9px 16px;
-            background: #263b60;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .history-error {
-            color: #dc2626;
-            font-size: 12px;
-            margin-top: 4px;
-        }
-
-        @media (max-width: 600px) {
-            .history-date-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 600px) {
+        /* RESPONSIVE */
+        @media (max-width: 700px) {
             .detail-container {
-                margin: 15px;
-                padding: 0;
+                margin: 18px auto;
+                padding: 0 14px;
             }
 
             .section-card {
-                padding: 17px;
+                padding: 19px;
+                border-radius: 14px;
             }
 
-            .detail-grid {
+            .detail-grid,
+            .history-date-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -319,9 +358,22 @@
             }
 
             .detail-btn,
-            .detail-actions form {
+            .detail-actions form,
+            .detail-actions form button {
                 width: 100%;
-                text-align: center;
+            }
+
+            .history-item {
+                padding: 17px;
+            }
+
+            .history-date-form {
+                padding: 15px;
+            }
+
+            .semester-header,
+            .semester-content {
+                padding: 16px;
             }
         }
     </style>

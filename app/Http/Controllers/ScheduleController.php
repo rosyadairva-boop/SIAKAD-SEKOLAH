@@ -7,6 +7,7 @@ use App\Models\SchoolClass;
 use App\Models\Subject;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ScheduleController extends Controller
 {
@@ -118,10 +119,13 @@ class ScheduleController extends Controller
 
     public function destroy(Schedule $schedule)
     {
-        $schedule->delete();
+        DB::transaction(function () use ($schedule) {
+            $schedule->delete();
+        });
 
-        return redirect()->route('admin.schedules.index')
-            ->with('success', 'Jadwal pelajaran berhasil dihapus.');
+        return redirect()
+            ->route('admin.schedules.index')
+            ->with('success', 'Jadwal pelajaran dan seluruh data absensi terkait berhasil dihapus.');
     }
 
     private function hasScheduleConflict($data, $ignoreId = null)

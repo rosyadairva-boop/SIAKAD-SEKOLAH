@@ -89,7 +89,11 @@ Route::middleware('auth')->group(function () {
 
             // Export & Import Guru
             Route::get('guru/export', [GuruController::class, 'export'])->name('guru.export');
+            Route::get('guru/template', [GuruController::class, 'downloadTemplate'])->name('guru.template');
             Route::post('guru/import', [GuruController::class, 'import'])->name('guru.import');
+
+            Route::get('guru/template', [GuruController::class, 'downloadTemplate'])
+                ->name('guru.template');
 
             // Manajemen Guru
             Route::resource('guru', GuruController::class);
@@ -105,7 +109,10 @@ Route::middleware('auth')->group(function () {
                 [StudentReportController::class, 'download']
             )->name('students.report.download');
 
-            // Manajemen Siswa
+            // ==========================================
+            // MANAJEMEN SISWA
+            // ==========================================
+
             // Halaman Siswa Aktif
             Route::get('students/active', [StudentController::class, 'activeIndex'])
                 ->name('students.active');
@@ -125,19 +132,38 @@ Route::middleware('auth')->group(function () {
                 'students/bulk-status',
                 [StudentController::class, 'bulkUpdateStatus']
             )->name('students.bulk-status');
-            
+
+            // Hapus Beberapa Siswa Sekaligus
+            Route::delete(
+                'students/bulk-delete',
+                [StudentController::class, 'bulkDestroy']
+            )->name('students.bulk-delete');
+
             // Reaktivasi Siswa
             Route::patch(
                 'students/{student}/reactivate',
                 [StudentController::class, 'reactivate']
-            )->name('students.reactivate');    
+            )->name('students.reactivate');
 
             // Halaman Siswa Berhenti
             Route::get('students/stopped', [StudentController::class, 'stoppedIndex'])
                 ->name('students.stopped');
 
+            // Update tanggal riwayat kelas siswa
+            Route::put(
+                'students/{student}/histories/{history}/dates',
+                [StudentController::class, 'updateHistoryDates']
+            )->name('students.histories.dates.update');
+
+            // Resource siswa harus diletakkan paling bawah
+            Route::resource('students', StudentController::class);
+
             // Resource siswa harus tetap setelah rute khusus
             Route::resource('students', StudentController::class);
+
+            // Rute untuk menghapus beberapa siswa sekaligus
+            Route::delete('students/bulk-delete', [StudentController::class, 'bulkDestroy'])
+                ->name('students.bulk-delete');
 
             // Update tanggal riwayat kelas siswa
             Route::put(
