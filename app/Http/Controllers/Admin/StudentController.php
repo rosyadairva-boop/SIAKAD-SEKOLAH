@@ -847,7 +847,7 @@ class StudentController extends Controller
         ])->deleteFileAfterSend(true);
     }
 
-    // 11. MENYIMPAN DATA HASIL IMPORT
+    // 11. MENYIMPAN DATA HASIL IMPORT (SUDAH DIOPTIMASI)
     private function saveRows(
         array $rows,
         int $classId,
@@ -856,10 +856,67 @@ class StudentController extends Controller
         $imported = 0;
         $skipped = 0;
 
+        // Buang baris header
         array_shift($rows);
 
+        // 1. Bersihkan dan validasi semua baris di memori terlebih dahulu
+        $validRows = [];
+        $nisList = [];
+
+        foreach ($rows as $row) {
+            $row = array_map(fn ($value) => trim((string) $value), $row);
+
+            if (count(array_filter($row, fn ($value) => $value !== '')) === 0) {
+                continue;
+            }
+
+            $nis = preg_replace('/^\xEF\xBB\xBF/', '', $row[0] ?? '');
+            $nama = $row[1] ?? '';
+            $gender = strtoupper(substr($row[2] ?? '', 0, 1));
+            $birthDate = $row[3] ?? '';
+            $address = $row[4] ?? '';
+
+            if ($nis === '' || $nama === '' || !in_array($gender, ['L', 'P'], true)) {
+                $skipped++;
+                continue;
+            }
+
+            if ($birthDate !== '') {
+                try {
+                    $birthDate = is_numeric($birthDate)
+                        ? Carbon::create(1899, 12, 30)->addDays((int) $birthDate)->format('Y-m-d')
+                        : Carbon::parse($birthDate)->format('Y-m-d');
+                } catch (\Throwable $e) {
+                    $skipped++;
+                    continue;
+                }
+            } else {
+                $birthDate = null;
+            }
+
+            // Hindari duplikat NIS di dalam file Excel yang sama
+            if (isset($validRows[$nis])) {
+                $skipped++;
+                continue;
+            }
+
+            $validRows[$nis] = [
+                'nis' => $nis,
+                'name' => $nama,
+                'gender' => $gender,
+                'birth_date' => $birthDate,
+                'address' => $address !== '' ? $address : null,
+            ];
+            $nisList[] = $nis;
+        }
+
+        if (empty($validRows)) {
+            return [$imported, $skipped];
+        }
+
         DB::transaction(function () use (
-            $rows,
+            $validRows,
+            $nisList,
             $classId,
             $historyService,
             &$imported,
@@ -867,80 +924,40 @@ class StudentController extends Controller
         ) {
             $destination = SchoolClass::findOrFail($classId);
 
-            foreach ($rows as $row) {
-                $row = array_map(
-                    fn ($value) => trim((string) $value),
-                    $row
-                );
+            // 2. Ambil semua siswa yang sudah ada SEKALI SAJA (menghilangkan N+1 query)
+            $existingStudents = Student::whereIn('nis', $nisList)
+                ->get()
+                ->keyBy('nis');
 
-                if (count(array_filter($row, fn ($value) => $value !== '')) === 0) {
-                    continue;
-                }
+            foreach ($validRows as $nis => $data) {
+                $student = $existingStudents->get($nis);
+                $isNew = is_null($student);
 
-                $nis = preg_replace('/^\xEF\xBB\xBF/', '', $row[0] ?? '');
-                $nama = $row[1] ?? '';
-                $gender = strtoupper(substr($row[2] ?? '', 0, 1));
-                $birthDate = $row[3] ?? '';
-                $address = $row[4] ?? '';
-
-                if (
-                    $nis === '' ||
-                    $nama === '' ||
-                    !in_array($gender, ['L', 'P'], true)
-                ) {
-                    $skipped++;
-                    continue;
-                }
-
-                if ($birthDate !== '') {
-                    try {
-                        $birthDate = is_numeric($birthDate)
-                            ? Carbon::create(1899, 12, 30)
-                                ->addDays((int) $birthDate)
-                                ->format('Y-m-d')
-                            : Carbon::parse($birthDate)->format('Y-m-d');
-                    } catch (\Throwable $e) {
-                        $skipped++;
-                        continue;
-                    }
-                } else {
-                    $birthDate = null;
-                }
-
-                $student = Student::firstOrNew(['nis' => $nis]);
-                $isNew = !$student->exists;
-
-                if (
-                    !$isNew &&
-                    (int) $student->class_id !== (int) $destination->id
-                ) {
+                if ($isNew) {
+                    $student = new Student(['nis' => $nis]);
+                    $student->status = 'aktif';
+                } elseif ((int) $student->class_id !== (int) $destination->id) {
                     if ($student->status !== 'aktif') {
                         $skipped++;
                         continue;
                     }
 
                     $historyService->moveStudent($student, $destination);
-
                     $student->refresh();
                 }
 
                 $student->fill([
-                    'name' => $nama,
-                    'gender' => $gender,
-                    'birth_date' => $birthDate,
-                    'address' => $address !== '' ? $address : null,
+                    'name' => $data['name'],
+                    'gender' => $data['gender'],
+                    'birth_date' => $data['birth_date'],
+                    'address' => $data['address'],
                     'class_id' => $destination->id,
                 ]);
 
-                if ($isNew) {
-                    $student->status = 'aktif';
-                }
-
                 $student->save();
 
-                if ($isNew || (
-                    (int) $student->class_id === (int) $destination->id
-                )) {
+                // Hanya buat initial history jika siswa baru
+                if ($isNew) {
                     $historyService->createInitialHistory($student);
                 }
 
@@ -988,7 +1005,7 @@ class StudentController extends Controller
         ]);
     }
 
-    // 13. MEMBACA FILE XLSX TANPA PACKAGE TAMBAHAN
+    // 13. MEMBACA FILE XLSX DENGAN CEPAT (TANPA XPATH BERULANG)
     private function readXlsx(string $path): array
     {
         $zip = new \ZipArchive();
@@ -1000,27 +1017,28 @@ class StudentController extends Controller
         }
 
         $shared = [];
-
         $sharedXml = $zip->getFromName('xl/sharedStrings.xml');
 
         if ($sharedXml !== false) {
             $sx = simplexml_load_string($sharedXml);
-
-            if ($sx !== false) {
+            if ($sx !== false && isset($sx->si)) {
                 foreach ($sx->si as $si) {
-                    $text = '';
-
-                    foreach ($si->xpath('.//*[local-name()="t"]') as $t) {
-                        $text .= (string) $t;
+                    if (isset($si->t)) {
+                        $shared[] = (string) $si->t;
+                    } elseif (isset($si->r)) {
+                        $text = '';
+                        foreach ($si->r as $r) {
+                            $text .= (string) ($r->t ?? '');
+                        }
+                        $shared[] = $text;
+                    } else {
+                        $shared[] = '';
                     }
-
-                    $shared[] = $text;
                 }
             }
         }
 
         $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
-
         $zip->close();
 
         if ($sheetXml === false) {
@@ -1029,29 +1047,28 @@ class StudentController extends Controller
             ]);
         }
 
-        $rows = [];
         $sheet = simplexml_load_string($sheetXml);
-
-        if ($sheet === false) {
+        if ($sheet === false || !isset($sheet->sheetData->row)) {
             throw ValidationException::withMessages([
                 'file' => 'Struktur file Excel tidak valid.',
             ]);
         }
 
-        $rowNodes = $sheet->xpath('//*[local-name()="sheetData"]/*[local-name()="row"]');
+        $rows = [];
 
-        foreach ($rowNodes as $row) {
+        foreach ($sheet->sheetData->row as $row) {
             $data = [];
 
-            foreach ($row->xpath('./*[local-name()="c"]') as $cell) {
-                $letters = preg_replace('/\d+/', '', (string) $cell['r']);
+            foreach ($row->c as $cell) {
+                $ref = (string) $cell['r'];
+                // Ambil huruf kolom (misal 'A', 'B', 'AA')
+                $letters = rtrim($ref, '0123456789');
 
                 $index = 0;
-
-                foreach (str_split($letters) as $ch) {
-                    $index = $index * 26 + (ord($ch) - 64);
+                $len = strlen($letters);
+                for ($i = 0; $i < $len; $i++) {
+                    $index = $index * 26 + (ord($letters[$i]) - 64);
                 }
-
                 $index--;
 
                 $type = (string) $cell['t'];
@@ -1059,25 +1076,25 @@ class StudentController extends Controller
                 if ($type === 's') {
                     $value = $shared[(int) $cell->v] ?? '';
                 } elseif ($type === 'inlineStr') {
-                    $value = '';
-
-                    foreach ($cell->xpath('.//*[local-name()="t"]') as $t) {
-                        $value .= (string) $t;
-                    }
+                    $value = (string) ($cell->is->t ?? '');
                 } else {
-                    $value = (string) $cell->v;
+                    $value = (string) ($cell->v ?? '');
                 }
 
-                $data[$index] = $value;
+                // Kita hanya butuh 5 kolom pertama (A sampai E / index 0-4)
+                if ($index <= 4) {
+                    $data[$index] = $value;
+                }
             }
 
             if (!empty($data)) {
-                $max = max(array_keys($data));
-
-                $rows[] = array_map(
-                    fn ($i) => $data[$i] ?? '',
-                    range(0, $max)
-                );
+                $rows[] = [
+                    $data[0] ?? '',
+                    $data[1] ?? '',
+                    $data[2] ?? '',
+                    $data[3] ?? '',
+                    $data[4] ?? '',
+                ];
             }
         }
 
