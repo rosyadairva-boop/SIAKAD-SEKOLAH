@@ -1,13 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center gap-3">
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1E325C] text-white">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5"
-                    fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
-                </svg>
-            </div>
             <div>
                 <h2 class="text-lg font-bold text-[#1E325C] sm:text-xl">
                     Manajemen Jadwal Pelajaran
