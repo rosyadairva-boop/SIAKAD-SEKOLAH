@@ -12,6 +12,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use App\Services\StudentClassHistoryService;
 use App\Models\StudentClassHistory;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class StudentController extends Controller
 {
@@ -646,6 +647,8 @@ class StudentController extends Controller
     // 9. IMPORT DATA SISWA
     public function import(Request $request)
     {
+        set_time_limit(180);
+
         $validated = $request->validate([
             'class_id' => 'required|exists:classes,id',
             'file' => 'required|file|mimes:xlsx,csv,txt|max:5120',
@@ -923,15 +926,22 @@ class StudentController extends Controller
             &$skipped
         ) {
             $destination = SchoolClass::findOrFail($classId);
+            $newStudents = [];
 
             // 2. Ambil semua siswa yang sudah ada SEKALI SAJA (menghilangkan N+1 query)
-            $existingStudents = Student::whereIn('nis', $nisList)
+            $existingStudents = Student::withTrashed()
+                ->whereIn('nis', $nisList)
                 ->get()
                 ->keyBy('nis');
 
             foreach ($validRows as $nis => $data) {
                 $student = $existingStudents->get($nis);
                 $isNew = is_null($student);
+
+                // Jika siswa sebelumnya dihapus, pulihkan datanya.
+                if ($student && $student->trashed()) {
+                    $student->restore();
+                }
 
                 if ($isNew) {
                     $student = new Student(['nis' => $nis]);
@@ -958,11 +968,12 @@ class StudentController extends Controller
 
                 // Hanya buat initial history jika siswa baru
                 if ($isNew) {
-                    $historyService->createInitialHistory($student);
+                    $newStudents[] = $student;
                 }
 
                 $imported++;
             }
+            $historyService->createInitialHistories($newStudents);
         });
 
         return [$imported, $skipped];
@@ -1008,97 +1019,52 @@ class StudentController extends Controller
     // 13. MEMBACA FILE XLSX DENGAN CEPAT (TANPA XPATH BERULANG)
     private function readXlsx(string $path): array
     {
-        $zip = new \ZipArchive();
+        try {
+            $spreadsheet = IOFactory::load($path);
 
-        if ($zip->open($path) !== true) {
-            throw ValidationException::withMessages([
-                'file' => 'File Excel tidak dapat dibuka.',
-            ]);
-        }
+            // Ambil worksheet aktif.
+            $worksheet = $spreadsheet->getActiveSheet();
 
-        $shared = [];
-        $sharedXml = $zip->getFromName('xl/sharedStrings.xml');
+            // Ambil seluruh data kolom A sampai E.
+            $highestRow = $worksheet->getHighestDataRow();
 
-        if ($sharedXml !== false) {
-            $sx = simplexml_load_string($sharedXml);
-            if ($sx !== false && isset($sx->si)) {
-                foreach ($sx->si as $si) {
-                    if (isset($si->t)) {
-                        $shared[] = (string) $si->t;
-                    } elseif (isset($si->r)) {
-                        $text = '';
-                        foreach ($si->r as $r) {
-                            $text .= (string) ($r->t ?? '');
-                        }
-                        $shared[] = $text;
-                    } else {
-                        $shared[] = '';
-                    }
-                }
-            }
-        }
-
-        $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
-        $zip->close();
-
-        if ($sheetXml === false) {
-            throw ValidationException::withMessages([
-                'file' => 'Lembar data di file Excel tidak ditemukan.',
-            ]);
-        }
-
-        $sheet = simplexml_load_string($sheetXml);
-        if ($sheet === false || !isset($sheet->sheetData->row)) {
-            throw ValidationException::withMessages([
-                'file' => 'Struktur file Excel tidak valid.',
-            ]);
-        }
-
-        $rows = [];
-
-        foreach ($sheet->sheetData->row as $row) {
-            $data = [];
-
-            foreach ($row->c as $cell) {
-                $ref = (string) $cell['r'];
-                // Ambil huruf kolom (misal 'A', 'B', 'AA')
-                $letters = rtrim($ref, '0123456789');
-
-                $index = 0;
-                $len = strlen($letters);
-                for ($i = 0; $i < $len; $i++) {
-                    $index = $index * 26 + (ord($letters[$i]) - 64);
-                }
-                $index--;
-
-                $type = (string) $cell['t'];
-
-                if ($type === 's') {
-                    $value = $shared[(int) $cell->v] ?? '';
-                } elseif ($type === 'inlineStr') {
-                    $value = (string) ($cell->is->t ?? '');
-                } else {
-                    $value = (string) ($cell->v ?? '');
-                }
-
-                // Kita hanya butuh 5 kolom pertama (A sampai E / index 0-4)
-                if ($index <= 4) {
-                    $data[$index] = $value;
-                }
+            if ($highestRow < 2) {
+                throw ValidationException::withMessages([
+                    'file' => 'File Excel tidak memiliki data siswa.',
+                ]);
             }
 
-            if (!empty($data)) {
-                $rows[] = [
-                    $data[0] ?? '',
-                    $data[1] ?? '',
-                    $data[2] ?? '',
-                    $data[3] ?? '',
-                    $data[4] ?? '',
+            $rows = $worksheet->rangeToArray(
+                'A1:E' . $highestRow,
+                null,
+                true,
+                true,
+                false
+            );
+
+            $spreadsheet->disconnectWorksheets();
+
+            // Pastikan setiap baris memiliki lima kolom.
+            return array_map(function ($row) {
+                return [
+                    $row[0] ?? '',
+                    $row[1] ?? '',
+                    $row[2] ?? '',
+                    $row[3] ?? '',
+                    $row[4] ?? '',
                 ];
-            }
-        }
+            }, $rows);
 
-        return $rows;
+        } catch (ValidationException $e) {
+            throw $e;
+
+        } catch (\Throwable $e) {
+            report($e);
+
+            throw ValidationException::withMessages([
+                'file' => 'File Excel gagal dibaca. Pastikan file berformat XLSX yang valid.',
+            ]);
+        }
     }
 
     /**
