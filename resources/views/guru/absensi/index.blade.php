@@ -12,22 +12,29 @@
     .ab-logo { background:rgba(255,255,255,.14); }
     .ab-icon { background:#2f55c4; color:#fff; }
     .ab-logo svg, .ab-icon svg { width:26px; height:26px; }
-    .ab-body { display:grid; grid-template-columns:minmax(0,2fr) minmax(240px,1fr); gap:20px; padding:28px; align-items:start; }
+    .ab-body { display:grid; grid-template-columns:minmax(0,2fr) minmax(240px,1fr); gap:20px; padding:28px; align-items:start; background:linear-gradient(160deg,#f5f8ff 0%,#e7eefc 55%,#dbe6fa 100%); }
     .ab-h { font-size:20px; font-weight:700; color:#0f172a; margin-bottom:16px; }
     .ab-pill { display:inline-block; font-size:12px; font-weight:600; padding:4px 10px; margin-left:8px; border-radius:99px; background:#dbeafe; color:#1d4ed8; }
-    .ab-item, .ab-side { border:1px solid #e2e8f0; border-radius:14px; padding:18px; }
+    .ab-item, .ab-side { background:#fff; border:1px solid #d3e0f5; border-radius:14px; padding:18px; box-shadow:0 2px 8px rgba(30,58,138,.08); }
     .ab-item { margin-bottom:16px; }
     .ab-info { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; padding-top:16px; border-top:1px solid #e2e8f0; font-size:14px; color:#475569; }
     .ab-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
-    .ab-btn { flex:1; min-width:160px; padding:10px; border-radius:8px; text-align:center; font-size:14px; font-weight:600; }
+
+    /* Tombol Mulai Absensi & Riwayat Absensi */
+    .ab-btn { flex:1; min-width:160px; padding:10px; border-radius:8px; text-align:center; font-size:14px; font-weight:600; text-decoration:none;
+        transition:transform .2s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease; }
     .ab-primary { background:#1f3f99; color:#fff; }
-    .ab-disabled { background:#cbd5e1; color:#475569; cursor:not-allowed; }
+    .ab-primary:hover { background:#172f75; transform:translateY(-3px); box-shadow:0 8px 16px rgba(31,63,153,.35); }
     .ab-secondary { background:#f8fafc; color:#334155; border:1px solid #cbd5e1; }
+    .ab-secondary:hover { background:#eff6ff; color:#1d4ed8; border-color:#93b4f0; transform:translateY(-3px); box-shadow:0 8px 16px rgba(15,23,42,.12); }
+    .ab-primary:active, .ab-secondary:active { transform:translateY(0); box-shadow:none; }
+    .ab-disabled { background:#cbd5e1; color:#475569; cursor:not-allowed; }
+
     .ab-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0; }
     .ab-stats div { border:1px solid #e2e8f0; border-radius:8px; padding:10px; font-size:12px; color:#64748b; }
     .ab-stats strong { display:block; font-size:18px; color:#0f172a; }
     .ab-note { font-size:12px; padding:12px; border-radius:8px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; }
-    .ab-empty { padding:32px; text-align:center; color:#64748b; border:1px dashed #cbd5e1; border-radius:14px; margin-bottom:16px; }
+    .ab-empty { padding:32px; text-align:center; color:#64748b; border:1px dashed #a9bde3; border-radius:14px; margin-bottom:16px; background:rgba(255,255,255,.65); }
     @media (max-width:900px) { .ab-body { grid-template-columns:1fr; padding:18px; } }
     @media (max-width:640px) { .ab-info { grid-template-columns:1fr; } }
 </style>
