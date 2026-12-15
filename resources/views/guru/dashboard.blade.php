@@ -63,9 +63,6 @@
             <div class="absolute inset-[36px] rounded-full bg-[#183968]"></div>
             <div class="absolute inset-[60px] rounded-full bg-[#0b1d3f]"></div>
         </div>
-        <span class="absolute right-3 top-3 z-10 rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white">
-            Agenda
-        </span>
 
         <div class="relative z-10">
             <div class="flex items-center gap-2">
@@ -107,9 +104,6 @@
             <div class="absolute inset-[36px] rounded-full bg-[#183968]"></div>
             <div class="absolute inset-[60px] rounded-full bg-[#0b1d3f]"></div>
         </div>
-        <span class="absolute right-3 top-3 z-10 rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white">
-            Harian
-        </span>
 
         <div class="relative z-10">
             <div class="flex items-center gap-2">
@@ -150,9 +144,6 @@
             <div class="absolute inset-[36px] rounded-full bg-[#183968]"></div>
             <div class="absolute inset-[60px] rounded-full bg-[#0b1d3f]"></div>
         </div>
-        <span class="absolute right-3 top-3 z-10 rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white">
-            Status
-        </span>
 
         <div class="relative z-10">
             <div class="flex items-center gap-2">
