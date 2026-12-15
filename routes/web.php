@@ -204,8 +204,34 @@ Route::middleware('auth')->group(function () {
 
             Route::resource('subjects', SubjectController::class);
 
-            // Manajemen Jadwal
+            
+            // ==========================================
+            // MANAJEMEN JADWAL
+            // ==========================================
+
+            // Pilihan tingkat kelas
+            Route::get('schedules/kelas/{grade}', [ScheduleController::class, 'showGrade'])
+                ->name('schedules.grade');
+
+            // Detail jadwal satu rombongan belajar
+            Route::get('schedules/kelas/{grade}/rombel/{schoolClass}', [ScheduleController::class, 'showClass'])
+                ->name('schedules.class');
+
+            // Template Excel per kelas
+            Route::get('schedules/kelas/{grade}/rombel/{schoolClass}/template', [ScheduleController::class, 'downloadTemplate'])
+                ->name('schedules.template');
+
+            // Import Excel per kelas
+            Route::post('schedules/kelas/{grade}/rombel/{schoolClass}/import', [ScheduleController::class, 'import'])
+                ->name('schedules.import');
+
+            // Export Excel per kelas
+            Route::get('schedules/kelas/{grade}/rombel/{schoolClass}/export', [ScheduleController::class, 'export'])
+                ->name('schedules.export');
+
+            // CRUD jadwal
             Route::resource('schedules', ScheduleController::class);
+
         });
 
     // ==========================================

@@ -1,4 +1,3 @@
- 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -34,6 +33,10 @@
         'siswa' => 'Siswa',
         default => ucfirst($role ?? 'Pengguna'),
     };
+
+    // Foto profil (null bila pengguna belum mengunggah foto)
+    $photoPath = $user->profile_photo_path ?? null;
+    $photoUrl = $photoPath ? asset('storage/' . $photoPath) : null;
 @endphp
 
 @auth
@@ -203,13 +206,29 @@
                         href="{{ route('profile.edit') }}"
                         title="Pengaturan Profil"
                         aria-label="Pengaturan Profil"
-                        class="app-profile-avatar"
+                        class="app-profile-avatar overflow-hidden"
                     >
-                        {{ strtoupper(mb_substr($user->name, 0, 1)) }}
+                        @if ($photoUrl)
+                            <img
+                                src="{{ $photoUrl }}"
+                                alt="{{ $user->name }}"
+                                class="h-full w-full object-cover"
+                            >
+                        @else
+                            {{ strtoupper(mb_substr($user->name, 0, 1)) }}
+                        @endif
                     </a>
                 @else
-                    <div class="app-profile-avatar">
-                        {{ strtoupper(mb_substr($user->name, 0, 1)) }}
+                    <div class="app-profile-avatar overflow-hidden">
+                        @if ($photoUrl)
+                            <img
+                                src="{{ $photoUrl }}"
+                                alt="{{ $user->name }}"
+                                class="h-full w-full object-cover"
+                            >
+                        @else
+                            {{ strtoupper(mb_substr($user->name, 0, 1)) }}
+                        @endif
                     </div>
                 @endif
 

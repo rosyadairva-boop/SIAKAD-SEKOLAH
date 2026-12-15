@@ -14,17 +14,29 @@
         .dk-sub { color:#cbd5f5; }
         .dk-logo { flex-shrink:0; width:64px; height:64px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.14); }
         .dk-logo svg { width:34px; height:34px; }
-        .dk-body { padding:28px 32px 32px; }
+
+        /* Area isi dengan latar putih kebiruan */
+        .dk-body { padding:28px 32px 32px; background:linear-gradient(160deg,#f5f8ff 0%,#e7eefc 55%,#dbe6fa 100%); }
         .dk-row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
-        .dk-pill { display:flex; flex-wrap:wrap; gap:16px; padding:9px 16px; border-radius:8px; background:#f1f5f9; font-size:14px; color:#334155; }
-        .dk-search { width:100%; max-width:350px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; }
+        .dk-pill { display:flex; flex-wrap:wrap; gap:16px; padding:9px 16px; border-radius:8px; background:#fff; border:1px solid #d3e0f5; font-size:14px; color:#334155; }
+        .dk-search { width:100%; max-width:350px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; transition:border-color .2s, box-shadow .2s; }
+        .dk-search:focus { outline:none; border-color:#1f3f99; box-shadow:0 0 0 3px rgba(31,63,153,.15); }
         .dk-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
-        .dk-item { border:1px solid #e2e8f0; border-radius:14px; padding:20px; }
-        .dk-icon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#2f55c4; color:#fff; }
+
+        /* Kartu kelas + efek hover */
+        .dk-item { background:#fff; border:1px solid #d3e0f5; border-radius:14px; padding:20px; box-shadow:0 2px 8px rgba(30,58,138,.08);
+            transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+        .dk-item:hover { transform:translateY(-4px); box-shadow:0 12px 24px rgba(30,58,138,.16); border-color:#9db8e8; }
+        .dk-icon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#2f55c4; color:#fff; transition:transform .2s ease; }
         .dk-icon svg { width:24px; height:24px; }
+        .dk-item:hover .dk-icon { transform:scale(1.08); }
         .dk-badge { font-size:12px; font-weight:600; padding:5px 12px; border-radius:99px; background:#dcfce7; color:#15803d; }
         .dk-info { margin-top:16px; padding-top:16px; border-top:1px dashed #cbd5e1; font-size:14px; color:#475569; }
-        .dk-button { display:block; margin-top:16px; padding:11px; border-radius:8px; background:#1f3f99; color:#fff; text-align:center; font-size:14px; font-weight:600; }
+        .dk-button { display:block; margin-top:16px; padding:11px; border-radius:8px; background:#1f3f99; color:#fff; text-align:center; font-size:14px; font-weight:600; text-decoration:none;
+            transition:transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+        .dk-button:hover { background:#172f75; transform:translateY(-2px); box-shadow:0 6px 14px rgba(31,63,153,.35); }
+        .dk-button:active { transform:translateY(0); box-shadow:none; }
+
         .dk-empty { text-align:center; padding:48px 0; color:#64748b; }
         @media (max-width:640px) { .dk-head, .dk-body { padding:20px; } .dk-logo { display:none; } }
     </style>
