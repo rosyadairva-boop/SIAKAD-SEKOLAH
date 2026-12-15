@@ -200,10 +200,13 @@
                             </label>
 
                             <select name="class_id" id="class_id" required>
-                                @foreach($classes as $class)
-                                    <option value="{{ $class->id }}"
-                                        {{ old('class_id', $schedule->class_id) == $class->id ? 'selected' : '' }}>
-                                        {{ $class->class_name }}
+                               @foreach($classes as $class)
+                                    <option
+                                        value="{{ $class->id }}"
+                                        data-grade="{{ $class->grade }}"
+                                        {{ old('class_id', $schedule->class_id) == $class->id ? 'selected' : '' }}
+                                    >
+                                        {{ $class->class_name }} (Kelas {{ $class->grade }})
                                     </option>
                                 @endforeach
                             </select>
@@ -216,8 +219,11 @@
 
                             <select name="subject_id" id="subject_id" required>
                                 @foreach($subjects as $subject)
-                                    <option value="{{ $subject->id }}"
-                                        {{ old('subject_id', $schedule->subject_id) == $subject->id ? 'selected' : '' }}>
+                                    <option
+                                        value="{{ $subject->id }}"
+                                        data-grade="{{ $subject->grade }}"
+                                        {{ old('subject_id', $schedule->subject_id) == $subject->id ? 'selected' : '' }}
+                                    >
                                         {{ $subject->name }}
                                     </option>
                                 @endforeach
@@ -303,7 +309,10 @@
                 </div>
 
                 <div class="schedule-form-actions">
-                    <a href="{{ route('admin.schedules.index') }}"
+                    <a href="{{ route('admin.schedules.class', [
+                        'grade' => $selectedClass->grade,
+                        'schoolClass' => $selectedClass->id
+                    ]) }}"
                         class="schedule-form-button schedule-btn-cancel">
                         Batal
                     </a>
@@ -318,3 +327,37 @@
         </div>
     </div>
 </x-app-layout>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const classSelect = document.getElementById('class_id');
+    const subjectSelect = document.getElementById('subject_id');
+
+    if (!classSelect || !subjectSelect) return;
+
+    function filterSubjects() {
+        const selectedOption = classSelect.options[classSelect.selectedIndex];
+        const selectedGrade = selectedOption.dataset.grade;
+        const previousSubject = subjectSelect.value;
+
+        Array.from(subjectSelect.options).forEach(option => {
+            if (option.value === '') return;
+
+            const isMatch = option.dataset.grade === selectedGrade;
+
+            option.hidden = !isMatch;
+            option.disabled = !isMatch;
+        });
+
+        const currentSubject = subjectSelect.options[subjectSelect.selectedIndex];
+
+        if (currentSubject && currentSubject.disabled) {
+            subjectSelect.value = '';
+        }
+    }
+
+    classSelect.addEventListener('change', filterSubjects);
+
+    filterSubjects();
+});
+</script>

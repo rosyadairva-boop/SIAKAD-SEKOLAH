@@ -1,156 +1,110 @@
-@php
-    $adaDetail = method_exists(\App\Http\Controllers\ScheduleController::class, 'show') && view()->exists('admin.schedules.show');
-
-    $namaKelas = function ($s) {
-        $k = $s->class ?? null;
-        if (is_object($k)) {
-            return $k->class_name ?? ($k->name ?? '-');
-        }
-        return $k ?: (optional($s->schoolClass)->class_name ?? '-');
-    };
-
-    $mulai = method_exists($schedules, 'firstItem') ? ($schedules->firstItem() ?? 1) : 1;
-@endphp
-
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Data Jadwal Pelajaran') }}
+        <h2 class="text-xl font-bold text-[#1E325C]">
+            Manajemen Jadwal Pelajaran
         </h2>
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-xl p-8">
-                
-                {{-- Judul & Deskripsi --}}
-                <div class="mb-6">
-                    <h1 class="text-2xl font-bold text-[#1E325C]">Data Jadwal Pelajaran</h1>
-                    <p class="text-sm text-gray-500 mt-1">Kelola informasi jadwal pelajaran, guru, kelas, dan ruangan</p>
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+            <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm md:p-8">
+
+                <div class="mb-8">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-blue-700">
+                        Akademik
+                    </span>
+
+                    <h1 class="mt-2 text-2xl font-bold text-[#1E325C]">
+                        Data Jadwal Pelajaran
+                    </h1>
+
+                    <p class="mt-2 text-sm leading-relaxed text-gray-500">
+                        Pilih tingkat pendidikan untuk melihat dan mengelola jadwal pelajaran setiap rombongan belajar.
+                    </p>
                 </div>
 
-                {{-- Notifikasi Sukses --}}
                 @if (session('success'))
-                    <div class="mb-4 p-4 bg-green-100 border border-green-300 text-green-800 rounded-lg text-sm">
+                    <div class="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
                         {{ session('success') }}
                     </div>
                 @endif
 
                 @if (session('error'))
-                    <div class="mb-4 p-4 bg-red-100 border border-red-300 text-red-800 rounded-lg text-sm">
+                    <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
                         {{ session('error') }}
                     </div>
                 @endif
 
-                {{-- Baris Pencarian & Tombol Aksi --}}
-                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
-                    <form action="{{ route('admin.schedules.index') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
-                        <input 
-                            type="text" 
-                            name="search" 
-                            value="{{ request('search') }}" 
-                            placeholder="Cari kelas, mata pelajaran, atau guru..." 
-                            class="w-full md:w-80 rounded-lg border-gray-300 shadow-sm focus:border-blue-600 focus:ring-blue-600 text-sm py-2.5 px-4"
-                        >
-                        <button type="submit" class="bg-[#21467A] hover:bg-[#19355c] text-white font-medium text-sm px-5 py-2.5 rounded-lg transition">
-                            Cari
-                        </button>
-                        @if (request('search'))
-                            <a href="{{ route('admin.schedules.index') }}" class="text-sm text-gray-500 hover:text-gray-700 px-2">
-                                Reset
-                            </a>
-                        @endif
-                    </form>
+                <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
 
-                    <div class="flex items-center gap-2.5 w-full md:w-auto justify-end">
-                        <a href="{{ route('admin.schedules.create') }}" class="bg-[#15803D] hover:bg-[#166534] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
-                            + Tambah Jadwal
+                    @foreach ([
+                        'X' => 'Kelas 10',
+                        'XI' => 'Kelas 11',
+                        'XII' => 'Kelas 12',
+                    ] as $grade => $label)
+
+                        <a href="{{ route('admin.schedules.grade', ['grade' => $grade]) }}"
+                           class="group rounded-2xl border border-gray-200 bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-[#1E325C] hover:shadow-lg">
+
+                            <div class="flex items-center justify-between">
+                                <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-[#1E325C] text-white transition group-hover:bg-[#294779]">
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                         class="h-7 w-7"
+                                         fill="none"
+                                         viewBox="0 0 24 24"
+                                         stroke="currentColor"
+                                         stroke-width="1.7">
+                                        <path stroke-linecap="round"
+                                              stroke-linejoin="round"
+                                              d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
+                                    </svg>
+                                </div>
+
+                                <span class="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#1E325C]">
+                                    Tingkat {{ $grade }}
+                                </span>
+                            </div>
+
+                            <div class="mt-6">
+                                <h3 class="text-xl font-bold text-gray-800 transition group-hover:text-[#1E325C]">
+                                    {{ $label }}
+                                </h3>
+
+                                <p class="mt-2 text-sm leading-relaxed text-gray-500">
+                                    Kelola jadwal pelajaran untuk seluruh rombongan belajar {{ strtolower($label) }}.
+                                </p>
+                            </div>
+
+                            <div class="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
+                                <div>
+                                    <p class="text-2xl font-bold text-[#1E325C]">
+                                        {{ $classCounts[$grade] ?? 0 }}
+                                    </p>
+                                    <p class="text-xs text-gray-500">
+                                        Rombongan belajar
+                                    </p>
+                                </div>
+
+                                <span class="inline-flex items-center gap-2 rounded-lg bg-[#1E325C] px-4 py-2.5 text-sm font-semibold text-white transition group-hover:bg-[#294779]">
+                                    Pilih Kelas
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                         class="h-4 w-4 transition group-hover:translate-x-1"
+                                         fill="none"
+                                         viewBox="0 0 24 24"
+                                         stroke="currentColor"
+                                         stroke-width="2">
+                                        <path stroke-linecap="round"
+                                              stroke-linejoin="round"
+                                              d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </span>
+                            </div>
                         </a>
-                    </div>
+
+                    @endforeach
+
                 </div>
-
-                {{-- Tabel Data --}}
-                <div class="overflow-x-auto border border-gray-200 rounded-lg">
-                    <table class="min-w-full divide-y divide-gray-200 text-sm text-left">
-                        <thead class="bg-[#1E325C] text-white">
-                            <tr>
-                                <th class="px-5 py-3.5 font-semibold w-16">No</th>
-                                <th class="px-5 py-3.5 font-semibold">Kelas</th>
-                                <th class="px-5 py-3.5 font-semibold">Mata Pelajaran</th>
-                                <th class="px-5 py-3.5 font-semibold">Guru</th>
-                                <th class="px-5 py-3.5 font-semibold">Hari</th>
-                                <th class="px-5 py-3.5 font-semibold">Waktu</th>
-                                <th class="px-5 py-3.5 font-semibold">Ruangan</th>
-                                <th class="px-5 py-3.5 font-semibold w-28">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200 bg-white">
-                            @forelse ($schedules as $schedule)
-                                <tr class="hover:bg-gray-50 transition">
-                                    <td class="px-5 py-4 text-gray-700">
-                                        {{ $mulai + $loop->index }}
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <span class="bg-blue-50 text-[#1E325C] font-semibold px-2.5 py-1 rounded text-xs">
-                                            {{ $namaKelas($schedule) }}
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-4 font-semibold text-[#1E325C]">
-                                        {{ $schedule->subject->name ?? '-' }}
-                                    </td>
-                                    <td class="px-5 py-4 text-gray-600">
-                                        {{ $schedule->teacher->name ?? '-' }}
-                                    </td>
-                                    <td class="px-5 py-4 text-gray-600">
-                                        {{ $schedule->day ?? '-' }}
-                                    </td>
-                                    <td class="px-5 py-4 text-gray-600">
-                                        {{ $schedule->start_time }} - {{ $schedule->end_time }}
-                                    </td>
-                                    <td class="px-5 py-4 text-gray-600">
-                                        {{ $schedule->room ?? '-' }}
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <div class="flex items-center gap-2">
-                                            @if ($adaDetail)
-                                                <a href="{{ route('admin.schedules.show', $schedule->id) }}"
-                                                class="bg-blue-100 text-blue-700 hover:bg-blue-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
-                                                    Detail
-                                                </a>
-                                            @endif
-
-                                            <form action="{{ route('admin.schedules.destroy', $schedule->id) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Apakah kamu yakin ingin menghapus jadwal ini? Seluruh data absensi yang terhubung dengan jadwal ini juga akan dihapus.');">
-
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit"
-                                                        class="bg-red-100 text-red-700 hover:bg-red-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
-                                                    Hapus
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="8" class="px-5 py-8 text-center text-gray-500">
-                                        Belum ada data jadwal pelajaran.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                {{-- Paginasi --}}
-                @if (method_exists($schedules, 'links'))
-                    <div class="mt-4">
-                        {{ $schedules->links() }}
-                    </div>
-                @endif
 
             </div>
         </div>

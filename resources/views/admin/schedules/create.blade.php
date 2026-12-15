@@ -194,15 +194,36 @@
                                 Kelas <span class="schedule-required">*</span>
                             </label>
 
-                            <select name="class_id" id="class_id" required>
-                                <option value="">-- Pilih Kelas --</option>
-                                @foreach($classes as $class)
-                                    <option value="{{ $class->id }}"
-                                        {{ old('class_id') == $class->id ? 'selected' : '' }}>
-                                        {{ $class->class_name }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <div class="schedule-form-group">
+                                <label for="class_id">
+                                    Kelas
+                                </label>
+
+                                @if($selectedClass)
+                                    <input type="text"
+                                        value="{{ $selectedClass->class_name }} (Kelas {{ $selectedClass->grade }})"
+                                        readonly
+                                        style="background: #e5e7eb; cursor: not-allowed;">
+
+                                    <input type="hidden"
+                                        name="class_id"
+                                        id="class_id"
+                                        data-grade="{{ $selectedClass->grade }}"
+                                        value="{{ $selectedClass->id }}">
+                                @else
+                                    <select name="class_id" id="class_id" required>
+                                        <option value="">-- Pilih Kelas --</option>
+
+                                        @foreach($classes as $class)
+                                            <option value="{{ $class->id }}"
+                                                data-grade="{{ $class->grade }}"
+                                                {{ old('class_id') == $class->id ? 'selected' : '' }}>
+                                                {{ $class->class_name }} (Kelas {{ $class->grade }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                @endif
+                            </div>
                         </div>
 
                         <div class="schedule-form-group">
@@ -212,9 +233,13 @@
 
                             <select name="subject_id" id="subject_id" required>
                                 <option value="">-- Pilih Mata Pelajaran --</option>
+
                                 @foreach($subjects as $subject)
-                                    <option value="{{ $subject->id }}"
-                                        {{ old('subject_id') == $subject->id ? 'selected' : '' }}>
+                                    <option
+                                        value="{{ $subject->id }}"
+                                        data-grade="{{ $subject->grade }}"
+                                        {{ old('subject_id') == $subject->id ? 'selected' : '' }}
+                                    >
                                         {{ $subject->name }}
                                     </option>
                                 @endforeach
@@ -302,7 +327,12 @@
                 </div>
 
                 <div class="schedule-form-actions">
-                    <a href="{{ route('admin.schedules.index') }}"
+                    <a href="{{ $selectedClass
+                        ? route('admin.schedules.class', [
+                            'grade' => $selectedClass->grade,
+                            'schoolClass' => $selectedClass->id
+                        ])
+                        : route('admin.schedules.index') }}"
                         class="schedule-form-button schedule-btn-cancel">
                         Batal
                     </a>
@@ -317,3 +347,29 @@
         </div>
     </div>
 </x-app-layout>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const classInput = document.getElementById('class_id');
+    const subjectSelect = document.getElementById('subject_id');
+
+    if (!classInput || !subjectSelect) return;
+
+    const selectedGrade = classInput.dataset.grade;
+
+    Array.from(subjectSelect.options).forEach(option => {
+        if (option.value === '') return;
+
+        const isMatch = option.dataset.grade === selectedGrade;
+
+        option.hidden = !isMatch;
+        option.disabled = !isMatch;
+    });
+
+    const selectedOption = subjectSelect.options[subjectSelect.selectedIndex];
+
+    if (selectedOption && selectedOption.disabled) {
+        subjectSelect.value = '';
+    }
+});
+</script>
