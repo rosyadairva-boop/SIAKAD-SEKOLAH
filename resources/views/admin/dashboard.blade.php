@@ -394,7 +394,6 @@ document.addEventListener('submit', async function (event) {
             }
         }
     }).then((hasil) => {
-        // Jika admin menekan Batal
         if (!hasil.isConfirmed && !form.dataset.processing) {
             tombol.disabled = false;
         }
