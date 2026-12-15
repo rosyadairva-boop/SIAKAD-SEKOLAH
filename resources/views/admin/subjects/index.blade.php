@@ -17,46 +17,69 @@
             padding: 32px 24px;
         }
 
+        /* HERO BANNER BIRU + DUA LINGKARAN CINCIN GRADASI */
         .subject-hero {
             position: relative;
             overflow: hidden;
-            padding: 32px;
-            border-radius: 18px;
-            background: linear-gradient(120deg, #172b4d, #294b78);
+            padding: 36px 34px;
+            border-radius: 20px;
+            background: linear-gradient(125deg, #132544 0%, #1d3864 55%, #2b5088 100%);
             color: white;
-            margin-bottom: 28px;
-            box-shadow: 0 8px 22px rgba(15, 36, 71, .12);
+            margin-bottom: 30px;
+            box-shadow: 0 12px 28px rgba(19, 37, 68, 0.16);
         }
 
+        /* Cincin Besar Kanan Atas */
+        .subject-hero::before {
+            content: "";
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border: 34px solid rgba(255, 255, 255, 0.06);
+            border-radius: 50%;
+            right: -60px;
+            top: -115px;
+            pointer-events: none;
+        }
+
+        /* Cincin Kedua Bertumpuk di Bawahnya */
         .subject-hero::after {
             content: "";
             position: absolute;
-            width: 220px;
-            height: 220px;
-            border: 35px solid rgba(255,255,255,.07);
+            width: 240px;
+            height: 240px;
+            border: 28px solid rgba(147, 197, 253, 0.06);
             border-radius: 50%;
-            right: -55px;
-            top: -90px;
+            right: 85px;
+            bottom: -135px;
+            pointer-events: none;
         }
 
         .subject-hero-content {
             position: relative;
-            z-index: 1;
+            z-index: 2;
             max-width: 720px;
         }
 
         .subject-hero-label {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 7px 12px;
+            gap: 8px;
+            padding: 7px 14px;
             border-radius: 30px;
-            background: rgba(255,255,255,.13);
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(4px);
             color: #e2eaf7;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
-            letter-spacing: .5px;
+            letter-spacing: 0.6px;
             margin-bottom: 16px;
+        }
+
+        .subject-hero-label span {
+            color: #60a5fa;
+            font-size: 10px;
         }
 
         .subject-hero h3 {
@@ -64,18 +87,19 @@
             font-weight: 800;
             line-height: 1.3;
             margin-bottom: 10px;
+            letter-spacing: -0.3px;
         }
 
         .subject-hero p {
             color: #d5dfed;
             font-size: 14px;
-            line-height: 1.8;
+            line-height: 1.75;
         }
 
         .subject-alert {
             padding: 15px 18px;
-            margin-bottom: 20px;
-            border-radius: 11px;
+            margin-bottom: 22px;
+            border-radius: 12px;
             font-size: 14px;
             font-weight: 500;
         }
@@ -97,73 +121,112 @@
             align-items: center;
             justify-content: space-between;
             gap: 15px;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
 
         .section-heading h4 {
             color: #172b4d;
-            font-size: 18px;
+            font-size: 18.5px;
             font-weight: 800;
         }
 
         .section-heading p {
             color: #64748b;
-            font-size: 13px;
-            margin-top: 4px;
+            font-size: 13.5px;
+            margin-top: 3px;
         }
 
         .grade-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 22px;
+            gap: 24px;
         }
 
+        /* KARTU KELAS DENGAN AKSEN GRADASI & BULAT HALUS */
         .grade-card {
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            min-height: 295px;
-            padding: 25px;
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
+            min-height: 300px;
+            padding: 26px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            border: 1px solid #dce6f3;
+            border-radius: 18px;
             text-decoration: none;
-            transition: all .22s ease;
-            box-shadow: 0 3px 10px rgba(15, 36, 71, .04);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 14px rgba(19, 37, 68, 0.05);
+        }
+
+        /* Cincin Dekoratif Halus di Sudut Kanan Atas Kartu */
+        .grade-card::before {
+            content: "";
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            border: 20px solid rgba(41, 75, 120, 0.04);
+            border-radius: 50%;
+            right: -45px;
+            top: -45px;
+            transition: all 0.3s ease;
+            pointer-events: none;
         }
 
         .grade-card:hover {
-            transform: translateY(-5px);
-            border-color: #294b78;
-            box-shadow: 0 12px 26px rgba(15, 36, 71, .10);
+            transform: translateY(-6px);
+            border-color: #2b5088;
+            background: #ffffff;
+            box-shadow: 0 16px 32px rgba(19, 37, 68, 0.12);
+        }
+
+        .grade-card:hover::before {
+            border-color: rgba(43, 80, 136, 0.09);
+            transform: scale(1.08);
         }
 
         .grade-card-top {
+            position: relative;
+            z-index: 1;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 23px;
+            margin-bottom: 24px;
         }
 
+        /* Badge Romawi Bergradasi Biru Navy */
         .grade-icon {
-            width: 62px;
-            height: 62px;
+            width: 60px;
+            height: 60px;
             display: flex;
             align-items: center;
             justify-content: center;
             border-radius: 15px;
-            background: #eaf0f8;
-            color: #294b78;
-            font-size: 22px;
+            background: linear-gradient(135deg, #172b4d 0%, #2b5088 100%);
+            color: #ffffff;
+            font-size: 21px;
             font-weight: 800;
+            box-shadow: 0 6px 14px rgba(23, 43, 77, 0.22);
+            transition: transform 0.25s ease;
+        }
+
+        .grade-card:hover .grade-icon {
+            transform: scale(1.06);
         }
 
         .grade-number {
             color: #cbd5e1;
-            font-size: 30px;
+            font-size: 32px;
             font-weight: 800;
+            transition: color 0.25s ease;
+        }
+
+        .grade-card:hover .grade-number {
+            color: #93c5fd;
         }
 
         .grade-card h5 {
+            position: relative;
+            z-index: 1;
             color: #172b4d;
             font-size: 20px;
             font-weight: 800;
@@ -171,36 +234,47 @@
         }
 
         .grade-card-description {
+            position: relative;
+            z-index: 1;
             color: #64748b;
             font-size: 13.5px;
             line-height: 1.7;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
 
         .grade-count {
+            position: relative;
+            z-index: 1;
             display: inline-flex;
             align-items: center;
             gap: 8px;
             width: fit-content;
-            padding: 8px 12px;
-            background: #f1f5f9;
-            color: #294b78;
-            border: 1px solid #e2e8f0;
-            border-radius: 9px;
+            padding: 8px 13px;
+            background: #edf3fb;
+            color: #1d3864;
+            border: 1px solid #d5e2f4;
+            border-radius: 10px;
             font-size: 13px;
             font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .grade-card:hover .grade-count {
+            background: #e1ecfa;
+            border-color: #bfd4f2;
         }
 
         .grade-link {
+            position: relative;
+            z-index: 1;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             margin-top: auto;
             padding-top: 18px;
-            border-top: 1px solid #e9eef5;
-            color: #294b78;
-            font-size: 13px;
+            color: #1d3864;
+            font-size: 13.5px;
             font-weight: 800;
         }
 
@@ -208,44 +282,54 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
             background: #eaf0f8;
-            transition: all .2s ease;
+            color: #1d3864;
+            transition: all 0.22s ease;
         }
 
         .grade-card:hover .grade-link-arrow {
-            background: #294b78;
+            background: linear-gradient(135deg, #172b4d, #2b5088);
             color: white;
-            transform: translateX(3px);
+            transform: translateX(4px);
         }
 
+        /* KOTAK INFORMASI BAWAH BERNUANSA BIRU SOFT */
         .subject-info {
             display: flex;
             align-items: flex-start;
-            gap: 13px;
-            margin-top: 25px;
-            padding: 17px 19px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
+            gap: 14px;
+            margin-top: 28px;
+            padding: 18px 20px;
+            background: linear-gradient(90deg, #eff5fc 0%, #f8fbff 100%);
+            border: 1px solid #d5e3f5;
+            border-radius: 14px;
         }
 
         .subject-info-icon {
             flex-shrink: 0;
-            color: #294b78;
-            font-size: 20px;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #1d3864;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: bold;
         }
 
         .subject-info p {
-            color: #64748b;
-            font-size: 13px;
+            color: #475569;
+            font-size: 13.5px;
             line-height: 1.7;
         }
 
         .subject-info strong {
-            color: #334155;
+            color: #172b4d;
         }
 
         @media (max-width: 850px) {
@@ -260,11 +344,11 @@
             }
 
             .subject-hero {
-                padding: 25px 21px;
+                padding: 26px 21px;
             }
 
             .subject-hero h3 {
-                font-size: 23px;
+                font-size: 22px;
             }
 
             .grade-grid {
@@ -376,7 +460,7 @@
 
         {{-- INFORMASI --}}
         <div class="subject-info">
-            <div class="subject-info-icon">ⓘ</div>
+            <div class="subject-info-icon">i</div>
 
             <p>
                 <strong>Informasi:</strong>
